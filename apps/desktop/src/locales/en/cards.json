@@ -51,5 +51,51 @@
     "paysWith": "Paid from",
     "closingHint": "Purchases on the closing day or later go on the next statement.",
     "datesHint": "Changing the dates applies to new purchases."
+  },
+  "thirdParty": {
+    "badge": "{{owner}}'s",
+    "mine": "My cards",
+    "section": "Third-party cards",
+    "sectionHint": "Left out of your net worth, budgets, analytics, calendar and projection.",
+    "form": {
+      "ownership": "Whose card is it",
+      "own": "Mine",
+      "thirdParty": "Someone else's",
+      "ownerName": "Holder",
+      "ownerPlaceholder": "E.g. Dad",
+      "cap": "Monthly cap (optional)",
+      "hint": "The holder pays the bill. What you spend on it isn't yours, except what you pay back."
+    },
+    "panel": {
+      "title": "This month's use",
+      "spentOfCap": "<spent/> of <cap/>",
+      "spent": "Spent on the statement",
+      "left": "<amount/> left",
+      "over": "Over the cap by <amount/>",
+      "noCap": "No monthly cap. Set one in Edit card.",
+      "categories": "By category",
+      "history": "Last 6 months",
+      "purchases": "This month's purchases"
+    },
+    "holder": {
+      "markPaid": "Mark as paid by the holder",
+      "marked": "Statement marked as paid by the holder",
+      "paidBy": "Paid by the holder ({{owner}})",
+      "noPayHint": "The holder pays this statement, not one of your accounts."
+    },
+    "reimburse": {
+      "action": "I paid the holder back",
+      "hint": "Becomes your expense, on the account and category you choose. Only this amount counts as your spending.",
+      "account": "From account",
+      "category": "Category",
+      "description": "Description (optional)",
+      "submit": "Record payback",
+      "done": "Payback recorded",
+      "errors": {
+        "amount": "Enter an amount, e.g. 150.00.",
+        "account": "Choose the account the money left from.",
+        "category": "Choose an expense category."
+      }
+    }
   }
 }

@@ -9,6 +9,8 @@ import {
   cardPaymentSchema,
   cardPurchaseSchema,
   creditCardSchema,
+  holderPaymentSchema,
+  holderReimbursementSchema,
   type CardPurchaseInput,
 } from '@nublar/validation';
 import { parseBody } from '../common/parse-body';
@@ -21,7 +23,14 @@ import {
   splitInstallments,
   type CardCycle,
 } from '../ledger/cards';
-import { cardDebt, invoiceTotals, type LedgerEntry } from '../ledger/ledger';
+import {
+  cardDebt,
+  invoiceTotals,
+  monthExpenseByCategory,
+  type LedgerEntry,
+} from '../ledger/ledger';
+import { budgetStatus } from '../ledger/planning';
+import { isThirdParty, type CardOwnership } from '../ledger/scope';
 import { LedgerService } from '../ledger/ledger.service';
 import { shiftMonth } from '../ledger/month';
 import { PrismaService } from '../prisma/prisma.service';
@@ -34,7 +43,13 @@ export type Card = CardCycle & {
   name: string;
   limit: bigint;
   paymentAccountId: string | null;
+  ownership: CardOwnership;
+  ownerName: string;
+  monthlyCap: bigint | null;
 };
+
+/** Months shown in a third-party card's history, the current one included. */
+const HISTORY_MONTHS = 6;
 
 @Injectable()
 export class CardsService {
@@ -54,7 +69,9 @@ export class CardsService {
         where: { userId },
         orderBy: { name: 'asc' },
       }),
-      this.ledger.entries(userId),
+      // Each card shows its own bill, third-party ones included; totals
+      // elsewhere use the own-only scope.
+      this.ledger.entries(userId, 'all'),
     ]);
     const now = today();
 
@@ -95,6 +112,9 @@ export class CardsService {
         closingDay: input.closingDay,
         dueDay: input.dueDay,
         paymentAccountId: input.paymentAccountId ?? null,
+        ownership: input.ownership,
+        ownerName: input.ownerName,
+        monthlyCap: input.monthlyCap ?? null,
       },
     });
     return serializeCard(card);
@@ -102,7 +122,8 @@ export class CardsService {
 
   /**
    * New closing/due days apply to purchases from now on; installments
-   * already billed keep the invoice they were assigned to.
+   * already billed keep the invoice they were assigned to. Switching between
+   * own and third-party keeps every entry: screens recompute from the flag.
    */
   async update(userId: string, id: string, body: unknown) {
     const input = parseBody(creditCardSchema, body);
@@ -118,6 +139,9 @@ export class CardsService {
         closingDay: input.closingDay,
         dueDay: input.dueDay,
         paymentAccountId: input.paymentAccountId ?? null,
+        ownership: input.ownership,
+        ownerName: input.ownerName,
+        monthlyCap: input.monthlyCap ?? null,
       },
     });
     return serializeCard(card);
@@ -151,7 +175,7 @@ export class CardsService {
     const card = await this.find(userId, id);
     await this.recurring.materialize(userId, month);
     const [entries, rows] = await Promise.all([
-      this.ledger.entries(userId),
+      this.ledger.entries(userId, 'all'),
       this.prisma.db.transaction.findMany({
         where: {
           userId,
@@ -189,6 +213,11 @@ export class CardsService {
   async pay(userId: string, id: string, body: unknown) {
     const input = parseBody(cardPaymentSchema, body);
     const card = await this.find(userId, id);
+    if (isThirdParty(card)) {
+      throw new BadRequestException(
+        'Quem paga a fatura deste cartão é o titular: marque como paga pelo titular.',
+      );
+    }
     await this.assertAccount(userId, input.accountId);
     const totals = invoiceTotals(
       id,
@@ -233,6 +262,118 @@ export class CardsService {
       }),
     ]);
     return { id: payment.id };
+  }
+
+  /**
+   * The holder of a third-party card paid its invoice. It settles the bill
+   * like a payment, but from no account of the user (accountId stays null).
+   */
+  async markPaidByHolder(userId: string, id: string, body: unknown) {
+    const input = parseBody(holderPaymentSchema, body);
+    const card = await this.find(userId, id);
+    if (!isThirdParty(card)) {
+      throw new BadRequestException(
+        'Só cartões de terceiros são pagos pelo titular',
+      );
+    }
+    const totals = invoiceTotals(
+      id,
+      input.invoiceMonth,
+      await this.ledger.entries(userId, 'all'),
+    );
+    const remaining = totals.total - totals.paid;
+    if (remaining <= 0n) {
+      throw new BadRequestException('Esta fatura já está paga');
+    }
+    const [payment] = await this.prisma.db.$transaction([
+      this.prisma.db.transaction.create({
+        data: {
+          userId,
+          type: 'CARD_PAYMENT',
+          accountId: null,
+          cardId: id,
+          invoiceMonth: input.invoiceMonth,
+          amount: remaining,
+          description: `Fatura ${card.name} paga por ${card.ownerName}`,
+          date: new Date(`${input.date}T00:00:00.000Z`),
+          source: 'MANUAL',
+          status: 'POSTED',
+        },
+      }),
+      this.prisma.db.transaction.updateMany({
+        where: {
+          userId,
+          cardId: id,
+          invoiceMonth: input.invoiceMonth,
+          type: 'EXPENSE',
+          status: 'PENDING',
+        },
+        data: { status: 'POSTED' },
+      }),
+    ]);
+    return { id: payment.id };
+  }
+
+  /**
+   * "Devolvi ao titular": an expense on the user's account. It is not tied
+   * to the card, so it is the only part of that card counted as the user's.
+   */
+  async reimburseHolder(userId: string, id: string, body: unknown) {
+    const input = parseBody(holderReimbursementSchema, body);
+    const card = await this.find(userId, id);
+    if (!isThirdParty(card)) {
+      throw new BadRequestException(
+        'Devolução ao titular só existe em cartões de terceiros',
+      );
+    }
+    await this.assertAccount(userId, input.accountId);
+    const category = await this.prisma.db.category.findFirst({
+      where: { id: input.categoryId, userId },
+      select: { kind: true },
+    });
+    if (!category) {
+      throw new NotFoundException('Categoria não encontrada');
+    }
+    if (category.kind !== 'EXPENSE') {
+      throw new BadRequestException('Escolha uma categoria de despesa');
+    }
+    const created = await this.prisma.db.transaction.create({
+      data: {
+        userId,
+        type: 'EXPENSE',
+        accountId: input.accountId,
+        categoryId: input.categoryId,
+        amount: input.amount,
+        description:
+          input.description || `Devolvido a ${card.ownerName} (${card.name})`,
+        date: new Date(`${input.date}T00:00:00.000Z`),
+        source: 'MANUAL',
+        status: 'POSTED',
+      },
+    });
+    return { id: created.id };
+  }
+
+  /**
+   * Panel of a third-party card: what was spent on the invoice of `month`
+   * against the cap the user set, by category, and the last months.
+   */
+  async panel(userId: string, id: string, rawMonth: string) {
+    const parsed = calendarMonthSchema.safeParse(rawMonth);
+    if (!parsed.success) {
+      throw new BadRequestException('Mês deve usar AAAA-MM');
+    }
+    const month = parsed.data;
+    const card = await this.find(userId, id);
+    await this.recurring.materialize(userId, month);
+    const [entries, categories] = await Promise.all([
+      this.ledger.entries(userId, 'all'),
+      this.prisma.db.category.findMany({
+        where: { userId },
+        select: { id: true, name: true },
+      }),
+    ]);
+    return describePanel(card, month, entries, categories);
   }
 
   async createPurchase(userId: string, body: unknown) {
@@ -382,6 +523,49 @@ function serializeCard(card: Card) {
     dueDay: card.dueDay,
     paymentAccountId: card.paymentAccountId,
     institutionId: card.institutionId,
+    ownership: card.ownership,
+    ownerName: card.ownerName,
+    monthlyCap: card.monthlyCap?.toString() ?? null,
+  };
+}
+
+/** Spending of one card on one invoice against its cap; pure, for tests. */
+export function describePanel(
+  card: Card,
+  month: string,
+  entries: LedgerEntry[],
+  categories: { id: string; name: string }[],
+) {
+  const own = entries.filter((entry) => entry.cardId === card.id);
+  const spentIn = (target: string) => invoiceTotals(card.id, target, own).total;
+  const spent = spentIn(month);
+  const cap = card.monthlyCap;
+  const status = cap ? budgetStatus(spent, cap) : null;
+  const names = new Map(categories.map((c) => [c.id, c.name]));
+  const invoiceEntries = own.filter(
+    (entry) => entry.type === 'EXPENSE' && entry.invoiceMonth === month,
+  );
+  return {
+    card: serializeCard(card),
+    month,
+    spent: spent.toString(),
+    cap: cap?.toString() ?? null,
+    remaining: status ? status.remaining.toString() : null,
+    usedBps: status ? status.usedBps : null,
+    status: status ? status.status : null,
+    categories: monthExpenseByCategory(
+      // Every charge counts by invoice month here, whatever its status.
+      invoiceEntries.map((entry) => ({ ...entry, status: 'POSTED' as const })),
+      month,
+    ).map((group) => ({
+      categoryId: group.categoryId,
+      name: (group.categoryId && names.get(group.categoryId)) || null,
+      amount: group.amount.toString(),
+    })),
+    history: Array.from({ length: HISTORY_MONTHS }, (_, index) => {
+      const target = shiftMonth(month, index - (HISTORY_MONTHS - 1));
+      return { month: target, spent: spentIn(target).toString() };
+    }),
   };
 }
 

@@ -137,16 +137,8 @@ export class AnalyticsService {
           where: { userId },
           select: { id: true, name: true },
         }),
-        this.prisma.db.recurringRule.findMany({ where: { userId } }),
-        this.prisma.db.transaction.findMany({
-          where: { userId, recurringRuleId: { not: null } },
-          select: {
-            recurringRuleId: true,
-            occurrence: true,
-            status: true,
-            amount: true,
-          },
-        }),
+        this.ledger.rules(userId),
+        this.ledger.recurringRows(userId),
       ]);
     const names = new Map(categories.map((c) => [c.id, c.name]));
 

@@ -27,6 +27,7 @@ import {
 } from "@/lib/queries";
 import { CategoryChips } from "@/features/transactions/CategoryChips";
 import { categoryLabel } from "@/lib/categories";
+import { cardOptionLabel } from "@/lib/cards";
 import { formatMonth } from "@/lib/format";
 
 /** "todo dia 8 · Nubank · Conta corrente", "em toda fatura · Cartão Nubank", "10x · até jan 27". */
@@ -317,7 +318,7 @@ function RecurringForm({ rule, onDone }: { rule: RecurringRule | null; onDone: (
           <select className={controlClass} value={chosenCard} onChange={(event) => setCardId(event.target.value)}>
             {cards.data?.map((card) => (
               <option key={card.id} value={card.id}>
-                {card.name}
+                {cardOptionLabel(card)}
               </option>
             ))}
           </select>

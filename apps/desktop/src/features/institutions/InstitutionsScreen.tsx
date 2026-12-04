@@ -8,6 +8,7 @@ import { InstitutionMark } from "@/components/InstitutionMark";
 import { Modal } from "@/components/Modal";
 import { Money } from "@/components/Money";
 import { errorMessage } from "@/lib/api";
+import { cardOptionLabel } from "@/lib/cards";
 import { accountTypeLabels } from "@/lib/labels";
 import {
   useAccounts,
@@ -277,7 +278,7 @@ function InstitutionPanel({
             >
               <Icon name="card" size={14} className="text-muted" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm">{t("institutions.panel.card", { name: card.name })}</span>
+                <span className="block truncate text-sm">{t("institutions.panel.card", { name: cardOptionLabel(card) })}</span>
                 <span className="block text-xs text-muted">
                   {t("institutions.panel.available")} <Money amount={card.available} />
                 </span>

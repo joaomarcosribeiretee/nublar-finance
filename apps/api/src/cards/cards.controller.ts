@@ -66,6 +66,33 @@ export class CardsController {
     return this.cards.pay(user.id, id, body);
   }
 
+  @Get('cards/:id/panel/:month')
+  panel(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('month') month: string,
+  ) {
+    return this.cards.panel(user.id, id, month);
+  }
+
+  @Post('cards/:id/holder-payments')
+  markPaidByHolder(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+  ) {
+    return this.cards.markPaidByHolder(user.id, id, body);
+  }
+
+  @Post('cards/:id/reimbursements')
+  reimburseHolder(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+  ) {
+    return this.cards.reimburseHolder(user.id, id, body);
+  }
+
   @Post('card-purchases')
   createPurchase(@CurrentUser() user: AuthUser, @Body() body: unknown) {
     return this.cards.createPurchase(user.id, body);

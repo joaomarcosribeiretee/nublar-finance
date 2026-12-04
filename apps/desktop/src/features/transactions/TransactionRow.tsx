@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { t } from "@/i18n";
 import { Icon, type IconName } from "@/components/Icon";
 import { Money } from "@/components/Money";
+import { OwnerBadge } from "@/components/OwnerBadge";
 import { useToast } from "@/components/Toast";
 import { errorMessage } from "@/lib/api";
 import { useConfirmTransaction, useSkipTransaction, type Transaction } from "@/lib/queries";
@@ -53,6 +54,9 @@ function subtitleOf(transaction: Transaction): ReactNode {
     return route(transaction.account?.name, transaction.destinationAccount?.name);
   }
   if (transaction.type === "CARD_PAYMENT") {
+    if (!transaction.account && transaction.card) {
+      return t("cards.thirdParty.holder.paidBy", { owner: transaction.card.ownerName });
+    }
     return route(transaction.account?.name, transaction.card?.name);
   }
   if (transaction.type === "INVESTMENT") {
@@ -116,6 +120,7 @@ export function TransactionRow({
                 {t("transactions.row.pending")}
               </span>
             ) : null}
+            <OwnerBadge card={transaction.card} />
           </span>
           <span className="block truncate text-xs text-muted">
             {showDate ? `${formatDate(transaction.date)} · ` : ""}

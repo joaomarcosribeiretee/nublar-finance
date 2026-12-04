@@ -143,7 +143,15 @@ model CreditCard {
   limit            BigInt
   closingDay       Int
   dueDay           Int
+  /// Null for third-party cards: their holder pays the bill.
   paymentAccountId String?         @db.Uuid
+  /// THIRD_PARTY: someone else's card the user borrows. Its charges are
+  /// never the user's money; see docs/decisions/0006-cartoes-de-terceiros.md.
+  ownership        CardOwnership   @default(OWN)
+  /// Holder of a third-party card, e.g. "Pai". Empty for own cards.
+  ownerName        String          @default("")
+  /// Optional monthly spending cap the user sets for a third-party card.
+  monthlyCap       BigInt?
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
   user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -210,6 +218,11 @@ enum AccountType {
   BROKERAGE
   CRYPTO
   OTHER
+}
+
+enum CardOwnership {
+  OWN
+  THIRD_PARTY
 }
 
 enum CategoryKind {

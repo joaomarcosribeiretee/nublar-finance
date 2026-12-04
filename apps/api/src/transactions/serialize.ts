@@ -9,7 +9,7 @@ export const withRelations = {
   account: { select: accountRefSelect },
   destinationAccount: { select: accountRefSelect },
   category: { select: { id: true, name: true, kind: true } },
-  card: { select: { id: true, name: true } },
+  card: { select: { id: true, name: true, ownership: true, ownerName: true } },
   investment: { select: { id: true, name: true } },
   purchase: {
     select: {
@@ -44,7 +44,12 @@ export type TransactionWithRelations = {
   account: AccountRefRow | null;
   destinationAccount: AccountRefRow | null;
   category: { id: string; name: string; kind: string } | null;
-  card: { id: string; name: string } | null;
+  card: {
+    id: string;
+    name: string;
+    ownership: 'OWN' | 'THIRD_PARTY';
+    ownerName: string;
+  } | null;
   investment: { id: string; name: string } | null;
   purchase: {
     id: string;

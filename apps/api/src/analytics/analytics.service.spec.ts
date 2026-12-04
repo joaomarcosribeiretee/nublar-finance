@@ -70,19 +70,6 @@ describe('AnalyticsService.overview', () => {
               { id: 'home', name: 'Moradia' },
             ]),
           },
-          recurringRule: {
-            findMany: jest.fn().mockResolvedValue([
-              {
-                id: 'rent',
-                type: 'EXPENSE',
-                amount: 200000n,
-                dayOfMonth: 1,
-                startMonth: current,
-                endMonth: null,
-              },
-            ]),
-          },
-          transaction: { findMany: jest.fn().mockResolvedValue([]) },
         },
       } as never,
       {
@@ -91,6 +78,17 @@ describe('AnalyticsService.overview', () => {
           .fn()
           .mockResolvedValue([{ id: itau, openingBalance: 50000n }]),
         positions: jest.fn().mockResolvedValue([]),
+        rules: jest.fn().mockResolvedValue([
+          {
+            id: 'rent',
+            type: 'EXPENSE',
+            amount: 200000n,
+            dayOfMonth: 1,
+            startMonth: current,
+            endMonth: null,
+          },
+        ]),
+        recurringRows: jest.fn().mockResolvedValue([]),
       } as never,
     );
     return service.overview('user', undefined, '3');

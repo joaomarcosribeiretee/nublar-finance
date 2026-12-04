@@ -24,6 +24,7 @@ import {
 import { positionsValueAt } from '../ledger/investments';
 import { LedgerService } from '../ledger/ledger.service';
 import { monthRange, shiftMonth } from '../ledger/month';
+import { ownCardScope } from '../ledger/scope';
 import { PrismaService } from '../prisma/prisma.service';
 import { RecurringService } from '../recurring/recurring.service';
 import { serialize, withRelations } from './serialize';
@@ -257,9 +258,14 @@ export class TransactionsService {
           where: { userId },
           select: { id: true, name: true },
         }),
-        this.prisma.db.creditCard.findMany({ where: { userId } }),
+        this.ledger.cards(userId),
         this.prisma.db.transaction.findMany({
-          where: { userId, status: 'PENDING', date: monthRange(month) },
+          where: {
+            userId,
+            status: 'PENDING',
+            date: monthRange(month),
+            ...ownCardScope,
+          },
           orderBy: { date: 'asc' },
           include: withRelations,
         }),
