@@ -512,6 +512,42 @@ export function useAnalytics(to: string, months: number) {
   });
 }
 
+type BudgetLine = {
+  limit: string;
+  spent: string;
+  remaining: string;
+  usedBps: number;
+  status: BudgetStatus;
+  /** What still fits per remaining day; null when the month is over. */
+  perDay: string | null;
+};
+
+/** "Quanto ainda posso gastar": GET /analytics/budget. */
+export type BudgetPlan = {
+  month: string;
+  daysLeft: number;
+  totals: BudgetLine;
+  items: (BudgetLine & { category: Ref })[];
+  attention: (BudgetLine & { category: Ref })[];
+  history: {
+    months: string[];
+    rows: {
+      category: Ref;
+      limit: string;
+      /** status null: a month before tracking began. */
+      cells: { month: string; spent: string; status: BudgetStatus | null }[];
+    }[];
+  };
+};
+
+export function useBudgetPlan(month: string) {
+  return useQuery({
+    queryKey: ["budgets", "plan", month],
+    queryFn: () => api<BudgetPlan>(`/analytics/budget?month=${month}`),
+    placeholderData: (previous) => previous,
+  });
+}
+
 export function useBudgets(month: string) {
   return useQuery({
     queryKey: ["budgets", month],

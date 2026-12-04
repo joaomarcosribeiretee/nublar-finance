@@ -86,5 +86,34 @@
   },
   "table": {
     "title": "Tabela mês a mês"
+  },
+  "budgetPlan": {
+    "title": "Quanto ainda posso gastar",
+    "daysLeft_one": "Falta {{count}} dia para o fim do mês",
+    "daysLeft_other": "Faltam {{count}} dias para o fim do mês",
+    "closed": "Mês encerrado",
+    "perDay": "por dia",
+    "perDayLabel": "Dá para gastar por dia",
+    "summary": "Restam <remaining/> de <limit/> orçados · gasto <spent/>",
+    "overSummary": "Passou <over/> do total orçado",
+    "byCategory": "Por categoria",
+    "remaining": "restam {{amount}}",
+    "overBy": "passou {{amount}}",
+    "attention": "Precisam de atenção",
+    "history": {
+      "title": "Últimos 6 meses",
+      "subtitle": "Gasto de cada categoria contra o limite de hoje",
+      "within": "Dentro",
+      "near": "Perto (80%+)",
+      "over": "Estourou",
+      "untracked": "Sem dados",
+      "cell": "{{month}}: {{spent}} de {{limit}}"
+    },
+    "empty": {
+      "title": "Sem orçamentos ainda",
+      "description": "Defina limites por categoria para ver quanto ainda cabe por dia.",
+      "action": "Criar orçamento"
+    },
+    "others": "Demais categorias"
   }
 }

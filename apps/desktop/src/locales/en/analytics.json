@@ -86,5 +86,34 @@
   },
   "table": {
     "title": "Month by month"
+  },
+  "budgetPlan": {
+    "title": "How much can I still spend",
+    "daysLeft_one": "{{count}} day left in the month",
+    "daysLeft_other": "{{count}} days left in the month",
+    "closed": "Month closed",
+    "perDay": "per day",
+    "perDayLabel": "You can spend per day",
+    "summary": "<remaining/> left of <limit/> budgeted · spent <spent/>",
+    "overSummary": "<over/> over the total budget",
+    "byCategory": "By category",
+    "remaining": "{{amount}} left",
+    "overBy": "{{amount}} over",
+    "attention": "Need attention",
+    "history": {
+      "title": "Last 6 months",
+      "subtitle": "Each category's spending against today's limit",
+      "within": "Within",
+      "near": "Close (80%+)",
+      "over": "Over",
+      "untracked": "No data",
+      "cell": "{{month}}: {{spent}} of {{limit}}"
+    },
+    "empty": {
+      "title": "No budgets yet",
+      "description": "Set limits per category to see how much still fits per day.",
+      "action": "Create budget"
+    },
+    "others": "Other categories"
   }
 }
