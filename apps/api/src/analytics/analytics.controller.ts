@@ -32,4 +32,9 @@ export class AnalyticsController {
   cards(@CurrentUser() user: AuthUser, @Query('month') month?: string) {
     return this.analytics.cards(user.id, month);
   }
+
+  @Get('spending')
+  spending(@CurrentUser() user: AuthUser, @Query('month') month?: string) {
+    return this.analytics.spending(user.id, month);
+  }
 }

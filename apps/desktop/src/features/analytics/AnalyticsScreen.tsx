@@ -45,6 +45,7 @@ import { BudgetOverview } from "@/features/planning/BudgetOverview";
 import { BudgetPlanCard } from "./BudgetPlan";
 import { SubscriptionsCard } from "./Subscriptions";
 import { CardsOverviewCard } from "./CardsOverview";
+import { SpendingCard } from "./Spending";
 import { categoryLabel } from "@/lib/categories";
 import { formatMonth, formatPercent } from "@/lib/format";
 
@@ -143,6 +144,7 @@ export function AnalyticsScreen({
               <IncomeSplitCard data={data} />
               <IncomeExpenseChart data={data} dim={dim} />
               <CategoriesCard data={data} dim={dim} />
+              <SpendingCard month={data?.to ?? month} />
             </> : <>
               <CommitmentsChart data={data} dim={dim} />
               <CardsOverviewCard month={data?.to ?? month} />

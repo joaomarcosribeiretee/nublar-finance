@@ -302,6 +302,14 @@ const screens: [
     'Análises: cartões e faturas (limite, parcelas)',
     (s) => s.analytics.cards(USER, current),
   ],
+  [
+    'Análises: para onde o dinheiro foi',
+    (s) => s.analytics.spending(USER, current),
+  ],
+  [
+    'Análises: para onde o dinheiro foi (mês anterior)',
+    (s) => s.analytics.spending(USER, previous),
+  ],
   ['Orçamentos do mês seguinte', (s) => s.budgets.list(USER, next)],
   ['Calendário e saldo previsto', (s) => s.planning.calendar(USER, current)],
   ['Calendário do mês seguinte', (s) => s.planning.calendar(USER, next)],

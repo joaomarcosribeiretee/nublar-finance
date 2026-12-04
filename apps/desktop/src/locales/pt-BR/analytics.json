@@ -171,5 +171,41 @@
       "title": "Nenhum cartão seu ainda",
       "description": "Cadastre um cartão em Cartões para acompanhar faturas, limite e parcelas aqui."
     }
+  },
+  "spending": {
+    "title": "Para onde o dinheiro foi",
+    "subtitle_one": "{{count}} gasto somando {{amount}}",
+    "subtitle_other": "{{count}} gastos somando {{amount}}",
+    "top": {
+      "title": "Maiores gastos do mês",
+      "installment": "parcela {{number}}/{{count}}",
+      "card": "no cartão"
+    },
+    "merchants": {
+      "title": "Onde mais gasto",
+      "times_one": "{{count}} vez",
+      "times_other": "{{count}} vezes"
+    },
+    "trends": {
+      "title": "Tendência por categoria",
+      "subtitle": "Últimos 6 meses e variação contra a média dos 3 meses anteriores",
+      "noBase": "sem média ainda",
+      "vsAverage": "média {{amount}}"
+    },
+    "days": {
+      "title": "Gasto por dia",
+      "subtitle": "Pela data da compra; parcelas antigas não pintam o dia",
+      "high": "Dia de gasto alto (2× a média ou mais)",
+      "average": "Média dos dias com gasto: {{amount}}",
+      "cell": "{{date}}: {{amount}}"
+    },
+    "weekdays": {
+      "title": "Por dia da semana"
+    },
+    "noCategory": "Sem categoria",
+    "empty": {
+      "title": "Nenhum gasto neste mês",
+      "description": "Quando houver despesas confirmadas, você vê aqui os maiores gastos, onde mais gasta e em que dias."
+    }
   }
 }

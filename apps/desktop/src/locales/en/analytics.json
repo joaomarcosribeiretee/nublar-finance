@@ -171,5 +171,41 @@
       "title": "No cards of your own yet",
       "description": "Add a card under Cards to follow invoices, limit and installments here."
     }
+  },
+  "spending": {
+    "title": "Where the money went",
+    "subtitle_one": "{{count}} expense adding up to {{amount}}",
+    "subtitle_other": "{{count}} expenses adding up to {{amount}}",
+    "top": {
+      "title": "Biggest expenses this month",
+      "installment": "installment {{number}}/{{count}}",
+      "card": "on card"
+    },
+    "merchants": {
+      "title": "Where I spend the most",
+      "times_one": "{{count}} time",
+      "times_other": "{{count}} times"
+    },
+    "trends": {
+      "title": "Trend by category",
+      "subtitle": "Last 6 months and change against the 3 months before",
+      "noBase": "no average yet",
+      "vsAverage": "average {{amount}}"
+    },
+    "days": {
+      "title": "Spending by day",
+      "subtitle": "By purchase date; old installments do not paint the day",
+      "high": "High-spending day (2× the average or more)",
+      "average": "Average spending day: {{amount}}",
+      "cell": "{{date}}: {{amount}}"
+    },
+    "weekdays": {
+      "title": "By weekday"
+    },
+    "noCategory": "No category",
+    "empty": {
+      "title": "No expenses this month",
+      "description": "Once there are confirmed expenses, the biggest ones, where you spend the most and on which days show up here."
+    }
   }
 }
