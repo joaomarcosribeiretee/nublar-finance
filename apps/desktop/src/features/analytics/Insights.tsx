@@ -163,11 +163,13 @@ export function SpendingPace({ month }: { month: string }) {
 
 /** A reserve is usually advised at 3 to 6 months of spending. */
 const RESERVE_GOAL_TENTHS = 60;
-const RESERVE_LOW_TENTHS = 30;
+export const RESERVE_LOW_TENTHS = 30;
 
-/** How long the money you can reach today would last at the usual spending. */
-export function ReserveCard({ data }: { data: Analytics | undefined }) {
-  const { t } = useTranslation();
+/**
+ * How long the money you can reach today would last at the usual spending,
+ * in tenths of a month. Shared by this card and the home screen summary.
+ */
+export function useReserve(data: Analytics | undefined) {
   const now = currentMonth();
   const summary = useSummary(now);
   const portfolio = usePortfolio();
@@ -187,6 +189,13 @@ export function ReserveCard({ data }: { data: Analytics | undefined }) {
       ? BigInt(summary.data.cash) + BigInt(portfolio.data.fixedIncome.daily) - openInvoices
       : null;
   const tenths = available !== null && monthly !== null ? reserveTenths(available, monthly) : null;
+  return { failed, available, monthly, tenths };
+}
+
+/** How long the money you can reach today would last at the usual spending. */
+export function ReserveCard({ data }: { data: Analytics | undefined }) {
+  const { t } = useTranslation();
+  const { failed, available, monthly, tenths } = useReserve(data);
 
   return (
     <ChartCard title={t("analytics.reserve.title")} subtitle={t("analytics.reserve.subtitle")}>

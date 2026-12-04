@@ -15,6 +15,7 @@ describe('PreferencesService', () => {
       currency: 'BRL',
       monthStartDay: 1,
       hideValues: false,
+      savingsGoalBps: 2000,
       onboardingState: { completed: false, step: null, skipped: false },
       tipsSeen: [],
       createdAt: new Date(),

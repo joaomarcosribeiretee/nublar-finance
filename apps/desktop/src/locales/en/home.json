@@ -51,5 +51,38 @@
     "invoice": "{{name}} statement",
     "due": "Due {{when}}",
     "overdue": "Was due {{when}}"
+  },
+  "health": {
+    "title": "Financial health",
+    "subtitle": "Your money only; third-party cards stay out",
+    "open": "See analytics",
+    "commitment": {
+      "label": "Income committed",
+      "detail": "Fixed bills and subscriptions <fixed/> + installments <installments/> of <income/> income",
+      "noIncome": "No income expected this month"
+    },
+    "savings": {
+      "label": "Expected savings",
+      "goal": "Goal",
+      "goalOption": "{{percent}}",
+      "reached": "On target",
+      "below": "{{points}} points below the goal",
+      "noIncome": "No income expected this month"
+    },
+    "reserve": {
+      "label": "Reserve",
+      "months": "{{value}} months",
+      "month": "{{value}} month",
+      "empty": "Needs one full month of spending"
+    },
+    "result": {
+      "label": "Expected result",
+      "detail": "In <received/> − out <spent/> − still to go out <toLeave/>",
+      "incoming": "With <toReceive/> still to come in: <expected/>"
+    },
+    "empty": {
+      "title": "No numbers for this month yet",
+      "description": "Add income, expenses or recurring bills to see how much of your income is committed and how much should be left."
+    }
   }
 }

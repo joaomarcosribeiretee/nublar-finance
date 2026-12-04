@@ -26,6 +26,7 @@ import { ownCardScope } from '../ledger/scope';
 import { PrismaService } from '../prisma/prisma.service';
 import { budgetPlan } from './budget-plan';
 import { cardsOverview } from './cards-overview';
+import { financialHealth } from './health';
 import { moneyJson } from './money-json';
 import { spending } from './spending';
 import { subscriptions } from './subscriptions';
@@ -448,5 +449,19 @@ export class AnalyticsService {
         categories: new Map(categories.map((c) => [c.id, c.name])),
       }),
     );
+  }
+
+  /** Block "Saúde financeira" on the home screen. */
+  async health(userId: string, rawMonth: string | undefined) {
+    const month = rawMonth ?? thisMonth();
+    if (!calendarMonthSchema.safeParse(month).success) {
+      throw new BadRequestException('Mês deve usar AAAA-MM');
+    }
+    const [entries, rules, rows] = await Promise.all([
+      this.ledger.entries(userId),
+      this.ledger.rules(userId),
+      this.ledger.recurringRows(userId),
+    ]);
+    return moneyJson(financialHealth({ month, entries, rules, rows }));
   }
 }

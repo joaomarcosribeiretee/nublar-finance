@@ -431,6 +431,8 @@ model UserPreferences {
   /// 1–28: day the "financial month" starts.
   monthStartDay   Int             @default(1)
   hideValues      Boolean         @default(false)
+  /// Share of the income to save each month, in basis points (2000 = 20%).
+  savingsGoalBps  Int             @default(2000)
   /// { completed, step, skipped }
   onboardingState Json            @default("{\"completed\":false,\"step\":null,\"skipped\":false}")
   tipsSeen        String[]        @default([])
