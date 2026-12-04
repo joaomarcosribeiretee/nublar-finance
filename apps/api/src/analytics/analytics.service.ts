@@ -22,8 +22,10 @@ import {
   planEndMonth,
   type RecurringPlan,
 } from '../ledger/recurring';
+import { ownCardScope } from '../ledger/scope';
 import { PrismaService } from '../prisma/prisma.service';
 import { budgetPlan } from './budget-plan';
+import { cardsOverview } from './cards-overview';
 import { moneyJson } from './money-json';
 import { subscriptions } from './subscriptions';
 
@@ -369,6 +371,41 @@ export class AnalyticsService {
         entries,
         categories: new Map(categories.map((c) => [c.id, c.name])),
       }),
+    );
+  }
+
+  /** Block "Cartões e faturas": the user's own cards and their invoices. */
+  async cards(userId: string, rawMonth: string | undefined) {
+    const month = rawMonth ?? thisMonth();
+    if (!calendarMonthSchema.safeParse(month).success) {
+      throw new BadRequestException('Mês deve usar AAAA-MM');
+    }
+    const [cards, entries, installments] = await Promise.all([
+      this.ledger.cards(userId),
+      this.ledger.entries(userId),
+      this.prisma.db.transaction.findMany({
+        where: {
+          userId,
+          type: 'EXPENSE',
+          cardId: { not: null },
+          installmentCount: { gt: 1 },
+          status: { not: 'CANCELED' },
+          ...ownCardScope,
+        },
+        select: {
+          cardId: true,
+          purchaseId: true,
+          recurringRuleId: true,
+          description: true,
+          amount: true,
+          invoiceMonth: true,
+          installmentNumber: true,
+          installmentCount: true,
+        },
+      }),
+    ]);
+    return moneyJson(
+      cardsOverview({ month, today: today(), cards, entries, installments }),
     );
   }
 }

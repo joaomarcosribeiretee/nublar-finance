@@ -136,5 +136,40 @@
       "title": "Nenhuma conta fixa neste mês",
       "description": "Cadastre streaming, academia, aluguel e outras cobranças em Lançamentos → Recorrentes para ver quanto elas pesam na renda."
     }
+  },
+  "cards": {
+    "title": "Cartões e faturas",
+    "subtitle": "Só os seus cartões; os de terceiros ficam de fora",
+    "limit": {
+      "label": "Uso do limite",
+      "now": "Agora",
+      "forecast": "Com o que já está agendado",
+      "of": "<used/> de <limit/>"
+    },
+    "next": {
+      "label": "Fatura de {{month}}",
+      "due": "vence {{date}}",
+      "confirmed": "Confirmado",
+      "scheduled": "Previsto",
+      "installments": "Parcelas"
+    },
+    "history": "Faturas dos últimos 12 meses",
+    "historyCell": "{{month}}: {{amount}}",
+    "committed": {
+      "title": "Parcelas nas próximas faturas",
+      "subtitle": "Já comprometido, somando todos os seus cartões"
+    },
+    "plans": {
+      "title": "Quando cada parcelamento termina",
+      "progress": "parcela {{next}} de {{count}}",
+      "ends": "termina em {{month}}",
+      "left_one": "falta {{count}} · {{amount}}",
+      "left_other": "faltam {{count}} · {{amount}}",
+      "none": "Nenhum parcelamento em aberto."
+    },
+    "empty": {
+      "title": "Nenhum cartão seu ainda",
+      "description": "Cadastre um cartão em Cartões para acompanhar faturas, limite e parcelas aqui."
+    }
   }
 }

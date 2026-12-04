@@ -298,6 +298,10 @@ const screens: [
     'Análises: assinaturas do mês seguinte',
     (s) => s.analytics.subscriptions(USER, next),
   ],
+  [
+    'Análises: cartões e faturas (limite, parcelas)',
+    (s) => s.analytics.cards(USER, current),
+  ],
   ['Orçamentos do mês seguinte', (s) => s.budgets.list(USER, next)],
   ['Calendário e saldo previsto', (s) => s.planning.calendar(USER, current)],
   ['Calendário do mês seguinte', (s) => s.planning.calendar(USER, next)],

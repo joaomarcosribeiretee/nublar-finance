@@ -582,6 +582,57 @@ export function useSubscriptions(month: string) {
   });
 }
 
+export type CardInvoiceParts = {
+  month: string;
+  closingDate: string;
+  dueDate: string;
+  confirmed: string;
+  scheduled: string;
+  installments: string;
+  total: string;
+};
+
+export type CardOverview = {
+  id: string;
+  name: string;
+  limit: string;
+  used: string;
+  usedBps: number | null;
+  forecast: string;
+  forecastBps: number | null;
+  next: CardInvoiceParts;
+  history: { month: string; total: string }[];
+};
+
+export type InstallmentPlan = {
+  key: string;
+  description: string;
+  card: { id: string; name: string };
+  installment: string;
+  count: number;
+  left: number;
+  leftTotal: string;
+  nextNumber: number;
+  endMonth: string;
+};
+
+export type CardsOverview = {
+  month: string;
+  months: string[];
+  cards: CardOverview[];
+  totals: { limit: string; used: string; forecast: string };
+  committed: { month: string; amount: string }[];
+  plans: InstallmentPlan[];
+};
+
+export function useCardsOverview(month: string) {
+  return useQuery({
+    queryKey: ["analytics", "cards", month],
+    queryFn: () => api<CardsOverview>(`/analytics/cards?month=${month}`),
+    placeholderData: (previous) => previous,
+  });
+}
+
 export function useBudgets(month: string) {
   return useQuery({
     queryKey: ["budgets", month],
