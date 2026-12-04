@@ -27,6 +27,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { budgetPlan } from './budget-plan';
 import { cardsOverview } from './cards-overview';
 import { moneyJson } from './money-json';
+import { spending } from './spending';
 import { subscriptions } from './subscriptions';
 
 const assetClassNames = {
@@ -406,6 +407,46 @@ export class AnalyticsService {
     ]);
     return moneyJson(
       cardsOverview({ month, today: today(), cards, entries, installments }),
+    );
+  }
+
+  /** Block "Para onde o dinheiro foi": biggest expenses, merchants, trends. */
+  async spending(userId: string, rawMonth: string | undefined) {
+    const month = rawMonth ?? thisMonth();
+    if (!calendarMonthSchema.safeParse(month).success) {
+      throw new BadRequestException('Mês deve usar AAAA-MM');
+    }
+    const [rows, categories] = await Promise.all([
+      this.prisma.db.transaction.findMany({
+        where: { userId, type: 'EXPENSE', status: 'POSTED', ...ownCardScope },
+        select: {
+          id: true,
+          type: true,
+          status: true,
+          description: true,
+          amount: true,
+          date: true,
+          cardId: true,
+          invoiceMonth: true,
+          categoryId: true,
+          installmentNumber: true,
+          installmentCount: true,
+        },
+      }),
+      this.prisma.db.category.findMany({
+        where: { userId },
+        select: { id: true, name: true },
+      }),
+    ]);
+    return moneyJson(
+      spending({
+        month,
+        rows: rows.map((row) => ({
+          ...row,
+          date: row.date.toISOString().slice(0, 10),
+        })),
+        categories: new Map(categories.map((c) => [c.id, c.name])),
+      }),
     );
   }
 }

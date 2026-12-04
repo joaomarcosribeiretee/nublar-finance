@@ -633,6 +633,44 @@ export function useCardsOverview(month: string) {
   });
 }
 
+export type SpendingDay = { date: string; amount: string; count: number; level: number; high: boolean };
+
+export type Spending = {
+  month: string;
+  total: string;
+  count: number;
+  top: {
+    id: string;
+    description: string;
+    amount: string;
+    date: string;
+    onCard: boolean;
+    installment: { number: number; count: number } | null;
+    category: { id: string; name: string } | null;
+  }[];
+  merchants: { name: string; amount: string; count: number }[];
+  trends: {
+    months: string[];
+    items: {
+      category: { id: string; name: string } | null;
+      amount: string;
+      average: string | null;
+      changeBps: number | null;
+      series: { month: string; amount: string | null }[];
+    }[];
+  };
+  calendar: { dailyAverage: string; max: string; days: SpendingDay[] };
+  weekdays: { weekday: number; amount: string; count: number; days: number }[];
+};
+
+export function useSpending(month: string) {
+  return useQuery({
+    queryKey: ["analytics", "spending", month],
+    queryFn: () => api<Spending>(`/analytics/spending?month=${month}`),
+    placeholderData: (previous) => previous,
+  });
+}
+
 export function useBudgets(month: string) {
   return useQuery({
     queryKey: ["budgets", month],
