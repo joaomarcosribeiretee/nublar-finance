@@ -17,4 +17,9 @@ export class AnalyticsController {
   ) {
     return this.analytics.overview(user.id, to, months);
   }
+
+  @Get('budget')
+  budget(@CurrentUser() user: AuthUser, @Query('month') month?: string) {
+    return this.analytics.budget(user.id, month);
+  }
 }

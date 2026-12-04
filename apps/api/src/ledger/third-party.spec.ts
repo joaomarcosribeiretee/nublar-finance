@@ -6,6 +6,7 @@ import { InstitutionsService } from '../institutions/institutions.service';
 import { BudgetsService } from '../planning/budgets.service';
 import { PlanningService } from '../planning/planning.service';
 import { TransactionsService } from '../transactions/transactions.service';
+import { fakePrisma } from '../testing/fake-prisma';
 import { LedgerService } from './ledger.service';
 import { shiftMonth } from './month';
 
@@ -16,86 +17,6 @@ import { shiftMonth } from './month';
  */
 
 type Row = Record<string, unknown>;
-
-const OPERATORS = ['not', 'in', 'lt', 'lte', 'gt', 'gte'];
-
-const comparable = (value: unknown) =>
-  value instanceof Date ? value.getTime() : value;
-
-/** Enough of Prisma's `where` for the queries behind these screens. */
-function matches(row: Row | null | undefined, where: Row): boolean {
-  return Object.entries(where).every(([key, condition]) => {
-    if (key === 'OR') {
-      return (condition as Row[]).some((part) => matches(row, part));
-    }
-    if (key === 'AND') {
-      return [condition].flat().every((part) => matches(row, part as Row));
-    }
-    const value = row?.[key];
-    if (condition === null) {
-      return value === null || value === undefined;
-    }
-    if (typeof condition !== 'object' || condition instanceof Date) {
-      return comparable(value) === comparable(condition);
-    }
-    const ops = condition as Row;
-    if (!Object.keys(ops).some((op) => OPERATORS.includes(op))) {
-      // A relation filter, e.g. card: { ownership: 'OWN' }.
-      return (
-        value !== null && value !== undefined && matches(value as Row, ops)
-      );
-    }
-    const v = comparable(value) as number | string;
-    return Object.entries(ops).every(([op, target]) => {
-      const t = comparable(target) as number | string;
-      switch (op) {
-        case 'not':
-          return target === null
-            ? value !== null && value !== undefined
-            : v !== t;
-        case 'in':
-          return (target as unknown[]).includes(value);
-        case 'lt':
-          return v < t;
-        case 'lte':
-          return v <= t;
-        case 'gt':
-          return v > t;
-        case 'gte':
-          return v >= t;
-        default:
-          return true;
-      }
-    });
-  });
-}
-
-function fakePrisma(tables: Record<string, Row[]>) {
-  const rows = (name: string, args?: { where?: Row }) =>
-    (tables[name] ?? []).filter((row) => matches(row, args?.where ?? {}));
-  const model = (name: string) => ({
-    findMany: jest.fn((args?: { where?: Row }) =>
-      Promise.resolve(rows(name, args)),
-    ),
-    findFirst: jest.fn((args?: { where?: Row }) =>
-      Promise.resolve(rows(name, args)[0] ?? null),
-    ),
-  });
-  return {
-    db: Object.fromEntries(
-      [
-        'transaction',
-        'recurringRule',
-        'creditCard',
-        'account',
-        'category',
-        'budget',
-        'investment',
-        'institution',
-      ].map((name) => [name, model(name)]),
-    ),
-  };
-}
 
 const USER = 'user';
 const current = thisMonth();
@@ -365,6 +286,10 @@ const screens: [
     (s) => s.analytics.overview(USER, undefined, '6'),
   ],
   ['Orçamentos do mês', (s) => s.budgets.list(USER, current)],
+  [
+    'Análises: orçamento do mês (por dia, histórico)',
+    (s) => s.analytics.budget(USER, current),
+  ],
   ['Orçamentos do mês seguinte', (s) => s.budgets.list(USER, next)],
   ['Calendário e saldo previsto', (s) => s.planning.calendar(USER, current)],
   ['Calendário do mês seguinte', (s) => s.planning.calendar(USER, next)],

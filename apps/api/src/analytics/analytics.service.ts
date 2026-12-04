@@ -23,6 +23,8 @@ import {
   type RecurringPlan,
 } from '../ledger/recurring';
 import { PrismaService } from '../prisma/prisma.service';
+import { budgetPlan } from './budget-plan';
+import { moneyJson } from './money-json';
 
 const assetClassNames = {
   FIXED_INCOME: 'Renda fixa',
@@ -314,5 +316,32 @@ export class AnalyticsService {
       })),
       commitments,
     };
+  }
+
+  /** Block "Orçamento do mês": what still fits, per day and per category. */
+  async budget(userId: string, rawMonth: string | undefined) {
+    const month = rawMonth ?? thisMonth();
+    if (!calendarMonthSchema.safeParse(month).success) {
+      throw new BadRequestException('Mês deve usar AAAA-MM');
+    }
+    const [budgets, entries] = await Promise.all([
+      this.prisma.db.budget.findMany({
+        where: { userId },
+        include: { category: { select: { id: true, name: true } } },
+      }),
+      this.ledger.entries(userId),
+    ]);
+    return moneyJson(
+      budgetPlan({
+        month,
+        today: today(),
+        budgets: budgets.map((budget) => ({
+          categoryId: budget.categoryId,
+          name: budget.category.name,
+          amount: budget.amount,
+        })),
+        entries,
+      }),
+    );
   }
 }
