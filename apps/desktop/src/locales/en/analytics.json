@@ -115,5 +115,26 @@
       "action": "Create budget"
     },
     "others": "Other categories"
+  },
+  "subscriptions": {
+    "title": "Subscriptions and fixed bills",
+    "subtitle_one": "{{count}} charge a month",
+    "subtitle_other": "{{count}} charges a month",
+    "total": "Per month",
+    "yearly": "Per year",
+    "ofIncome": "Of this month's income",
+    "noIncome": "No income this month",
+    "perYear": "{{amount}} a year",
+    "day": "day {{day}}",
+    "card": "on card",
+    "increase": "Up {{amount}} ({{percent}}) from {{month}}",
+    "increasesTitle": "Got more expensive",
+    "new": "New",
+    "addedTitle": "Started this month",
+    "list": "Largest first",
+    "empty": {
+      "title": "No fixed bills this month",
+      "description": "Add streaming, gym, rent and other charges under Transactions → Recurring to see how much of your income they take."
+    }
   }
 }

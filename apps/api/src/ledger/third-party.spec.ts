@@ -290,6 +290,14 @@ const screens: [
     'Análises: orçamento do mês (por dia, histórico)',
     (s) => s.analytics.budget(USER, current),
   ],
+  [
+    'Análises: assinaturas (total, % da renda, aumentos)',
+    (s) => s.analytics.subscriptions(USER, current),
+  ],
+  [
+    'Análises: assinaturas do mês seguinte',
+    (s) => s.analytics.subscriptions(USER, next),
+  ],
   ['Orçamentos do mês seguinte', (s) => s.budgets.list(USER, next)],
   ['Calendário e saldo previsto', (s) => s.planning.calendar(USER, current)],
   ['Calendário do mês seguinte', (s) => s.planning.calendar(USER, next)],

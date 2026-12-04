@@ -22,4 +22,9 @@ export class AnalyticsController {
   budget(@CurrentUser() user: AuthUser, @Query('month') month?: string) {
     return this.analytics.budget(user.id, month);
   }
+
+  @Get('subscriptions')
+  subscriptions(@CurrentUser() user: AuthUser, @Query('month') month?: string) {
+    return this.analytics.subscriptions(user.id, month);
+  }
 }
