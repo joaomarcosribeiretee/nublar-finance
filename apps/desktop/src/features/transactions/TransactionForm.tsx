@@ -29,6 +29,7 @@ import {
   type EntryType,
   type Transaction,
 } from "@/lib/queries";
+import { cardOptionLabel } from "@/lib/cards";
 import { formatDate, formatMonth } from "@/lib/format";
 
 const typeOptions: { value: EntryType; label: TranslationKey; activeClass: string }[] = [
@@ -423,7 +424,7 @@ function FormBody({
               >
                 {cardList.map((card) => (
                   <option key={card.id} value={card.id}>
-                    {card.name}
+                    {cardOptionLabel(card)}
                   </option>
                 ))}
               </select>
@@ -641,7 +642,10 @@ function PaymentDetails({ payment, onDone }: { payment: Transaction; onDone: () 
           <>
             <Row label={t("transactions.form.card")}>{payment.card?.name}</Row>
             <Row label={t("transactions.form.invoice")}>{payment.invoiceMonth ? formatMonth(payment.invoiceMonth) : "—"}</Row>
-            <Row label={t("transactions.form.paidWith")}>{payment.account?.name}</Row>
+            <Row label={t("transactions.form.paidWith")}>
+              {payment.account?.name ??
+                (payment.card ? t("cards.thirdParty.holder.paidBy", { owner: payment.card.ownerName }) : "—")}
+            </Row>
           </>
         ) : (
           <>

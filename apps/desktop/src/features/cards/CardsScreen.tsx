@@ -8,8 +8,11 @@ import { controlClass, Field, MoneyInput, TextInput } from "@/components/Field";
 import { Icon } from "@/components/Icon";
 import { FormFooter, Modal } from "@/components/Modal";
 import { Money } from "@/components/Money";
+import { OwnerBadge } from "@/components/OwnerBadge";
+import { Segmented } from "@/components/Segmented";
 import { useToast } from "@/components/Toast";
 import { errorMessage } from "@/lib/api";
+import { isThirdParty, splitByOwnership } from "@/lib/cards";
 import { shiftMonth, todayLocal } from "@/lib/dates";
 import { invoiceStatusLabels } from "@/lib/labels";
 import { minorUnitsToInput, parseReaisToMinorUnits, percentOf } from "@/lib/money";
@@ -22,10 +25,12 @@ import {
   usePayInvoice,
   useSaveCard,
   type Card,
+  type CardOwnership,
   type InvoiceStatus,
 } from "@/lib/queries";
 import { categoryLabel } from "@/lib/categories";
 import { formatDate, formatMonth } from "@/lib/format";
+import { HolderPaidButton, paymentLabel, ReimburseForm, ThirdPartyPanel } from "./ThirdParty";
 
 const statusStyle: Record<InvoiceStatus, string> = {
   EMPTY: "bg-hover-strong text-muted",
@@ -50,6 +55,8 @@ export function CardsScreen({ onOpenInvoices }: { onOpenInvoices?: (cardId: stri
   const [creating, setCreating] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const open = cards.data?.find((card) => card.id === openId) ?? null;
+  // Someone else's cards are not the user's debt: kept out of the totals.
+  const { own, thirdParty } = splitByOwnership(cards.data ?? []);
 
   return (
     <section className="animate-enter">
@@ -63,10 +70,10 @@ export function CardsScreen({ onOpenInvoices }: { onOpenInvoices?: (cardId: stri
           </Button>
         }
       />
-      {cards.isSuccess && cards.data.length > 0 ? <div className="mt-6"><StatStrip columns="grid-cols-1 @lg:grid-cols-3" items={[
-        { label: t("cards.stats.debt"), value: <Money amount={cards.data.reduce((sum, card) => sum + BigInt(card.debt), 0n).toString()} /> },
-        { label: t("cards.stats.available"), value: <Money amount={cards.data.reduce((sum, card) => sum + BigInt(card.available), 0n).toString()} /> },
-        { label: t("cards.stats.count"), value: cards.data.length },
+      {cards.isSuccess && own.length > 0 ? <div className="mt-6"><StatStrip columns="grid-cols-1 @lg:grid-cols-3" items={[
+        { label: t("cards.stats.debt"), value: <Money amount={own.reduce((sum, card) => sum + BigInt(card.debt), 0n).toString()} /> },
+        { label: t("cards.stats.available"), value: <Money amount={own.reduce((sum, card) => sum + BigInt(card.available), 0n).toString()} /> },
+        { label: t("cards.stats.count"), value: own.length },
       ]} /></div> : null}
 
       <div className="mt-8">
@@ -90,13 +97,19 @@ export function CardsScreen({ onOpenInvoices }: { onOpenInvoices?: (cardId: stri
             }
           />
         ) : (
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4">
-            {cards.data.map((card) => (
-              <li key={card.id}>
-                <CardTile card={card} onOpen={() => setOpenId(card.id)} />
-              </li>
-            ))}
-          </ul>
+          <div className="space-y-10">
+            {own.length > 0 ? (
+              <CardGrid cards={own} onOpen={setOpenId} title={thirdParty.length > 0 ? t("cards.thirdParty.mine") : undefined} />
+            ) : null}
+            {thirdParty.length > 0 ? (
+              <CardGrid
+                cards={thirdParty}
+                onOpen={setOpenId}
+                title={t("cards.thirdParty.section")}
+                hint={t("cards.thirdParty.sectionHint")}
+              />
+            ) : null}
+          </div>
         )}
       </div>
 
@@ -116,6 +129,36 @@ export function CardsScreen({ onOpenInvoices }: { onOpenInvoices?: (cardId: stri
   );
 }
 
+function CardGrid({
+  cards,
+  onOpen,
+  title,
+  hint,
+}: {
+  cards: Card[];
+  onOpen: (id: string) => void;
+  title?: string;
+  hint?: string;
+}) {
+  return (
+    <section>
+      {title ? (
+        <header className="mb-4">
+          <h2 className="text-base font-medium">{title}</h2>
+          {hint ? <p className="mt-0.5 text-xs text-muted">{hint}</p> : null}
+        </header>
+      ) : null}
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4">
+        {cards.map((card) => (
+          <li key={card.id}>
+            <CardTile card={card} onOpen={() => onOpen(card.id)} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function CardTile({ card, onOpen }: { card: Card; onOpen: () => void }) {
   const { t } = useTranslation();
   const invoice = card.currentInvoice;
@@ -131,6 +174,7 @@ function CardTile({ card, onOpen }: { card: Card; onOpen: () => void }) {
         <span className="flex min-w-0 items-center gap-2 text-sm">
           <Icon name="card" size={16} className="text-muted" />
           <span className="truncate">{card.name}</span>
+          <OwnerBadge card={card} />
         </span>
         <StatusPill status={invoice.status} />
       </div>
@@ -168,7 +212,8 @@ function CardDetail({
 }) {
   const { t } = useTranslation();
   const [month, setMonth] = useState(card.currentInvoice.month);
-  const [view, setView] = useState<"invoice" | "pay" | "edit">("invoice");
+  const [view, setView] = useState<"invoice" | "pay" | "edit" | "reimburse">("invoice");
+  const borrowed = isThirdParty(card);
   const invoice = useInvoice(card.id, month);
   const data = invoice.data;
 
@@ -214,8 +259,12 @@ function CardDetail({
         </p>
       ) : null}
 
+      {borrowed && view === "invoice" ? <ThirdPartyPanel card={card} month={month} /> : null}
+
       {view === "pay" && data ? (
         <PayForm card={card} month={month} remaining={data.remaining} onDone={() => setView("invoice")} />
+      ) : view === "reimburse" ? (
+        <ReimburseForm card={card} onDone={() => setView("invoice")} />
       ) : (
         <ul className={`-mx-2 transition-opacity duration-(--dur-base) ${invoice.isPlaceholderData ? "opacity-50" : ""}`}>
           {data?.items.length === 0 ? (
@@ -227,7 +276,7 @@ function CardDetail({
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm">
                   {item.type === "CARD_PAYMENT"
-                    ? t("cards.detail.payment", { account: item.account?.name ?? "" })
+                    ? paymentLabel(item, card)
                     : item.description || (item.category ? categoryLabel(item.category.name) : null)}
                 </span>
                 {item.type === "EXPENSE" ? (
@@ -262,6 +311,11 @@ function CardDetail({
               {t("cards.detail.invoices")}
             </Button>
           ) : null}
+          {borrowed ? (
+            <Button variant="ghost" onClick={() => setView("reimburse")}>
+              {t("cards.thirdParty.reimburse.action")}
+            </Button>
+          ) : null}
           <div className="flex-1" />
           {data?.status === "PAID" ? (
             <span className="flex items-center gap-1.5 text-sm text-positive">
@@ -269,9 +323,13 @@ function CardDetail({
               {t("cards.pay.paid")}
             </span>
           ) : data && BigInt(data.remaining) > 0n ? (
-            <Button variant="primary" onClick={() => setView("pay")}>
-              {t("cards.pay.action")}
-            </Button>
+            borrowed ? (
+              <HolderPaidButton card={card} month={month} />
+            ) : (
+              <Button variant="primary" onClick={() => setView("pay")}>
+                {t("cards.pay.action")}
+              </Button>
+            )
           ) : null}
         </FormFooter>
       ) : null}
@@ -392,6 +450,10 @@ export function CardForm({
   const [closingDay, setClosingDay] = useState(card?.closingDay ?? 3);
   const [dueDay, setDueDay] = useState(card?.dueDay ?? 10);
   const [paymentAccountId, setPaymentAccountId] = useState(card?.paymentAccountId ?? "");
+  const [ownership, setOwnership] = useState<CardOwnership>(card?.ownership ?? "OWN");
+  const [ownerName, setOwnerName] = useState(card?.ownerName ?? "");
+  const [cap, setCap] = useState(card?.monthlyCap ? minorUnitsToInput(card.monthlyCap) : "");
+  const borrowed = ownership === "THIRD_PARTY";
   // Until chosen, suggest the checking account of the same institution.
   const paymentAccount =
     paymentAccountId ||
@@ -411,6 +473,12 @@ export function CardForm({
       setError(t("cards.form.invalidLimit"));
       return;
     }
+    // An empty cap means "no cap"; anything else must be a valid amount.
+    const capMinor = borrowed && cap.trim() ? parseReaisToMinorUnits(cap) : null;
+    if (borrowed && cap.trim() && !capMinor) {
+      setError(t("cards.form.invalidLimit"));
+      return;
+    }
     try {
       await save.mutateAsync({
         id: card?.id,
@@ -419,8 +487,11 @@ export function CardForm({
           limit: minor,
           closingDay,
           dueDay,
-          paymentAccountId: paymentAccount || null,
+          paymentAccountId: borrowed ? null : paymentAccount || null,
           institutionId: institutionId || null,
+          ownership,
+          ownerName: borrowed ? ownerName.trim() : "",
+          monthlyCap: capMinor,
         },
       });
       toast(card ? t("cards.form.updated") : t("cards.form.created"));
@@ -450,6 +521,34 @@ export function CardForm({
 
   return (
     <form onSubmit={(event) => void submit(event)} className="space-y-5">
+      <Field label={t("cards.thirdParty.form.ownership")}>
+        <Segmented
+          full
+          label={t("cards.thirdParty.form.ownership")}
+          value={ownership}
+          options={[
+            { value: "OWN", label: t("cards.thirdParty.form.own") },
+            { value: "THIRD_PARTY", label: t("cards.thirdParty.form.thirdParty") },
+          ]}
+          onChange={setOwnership}
+        />
+      </Field>
+      {borrowed ? (
+        <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
+          <Field label={t("cards.thirdParty.form.ownerName")}>
+            <TextInput
+              placeholder={t("cards.thirdParty.form.ownerPlaceholder")}
+              value={ownerName}
+              maxLength={60}
+              onChange={setOwnerName}
+              required
+            />
+          </Field>
+          <Field label={t("cards.thirdParty.form.cap")}>
+            <MoneyInput value={cap} onChange={setCap} />
+          </Field>
+        </div>
+      ) : null}
       {presetInstitution ? null : (
         <Field label={t("cards.form.institution")}>
           <select
@@ -500,20 +599,23 @@ export function CardForm({
             ))}
           </select>
         </Field>
-        <div className="col-span-2 sm:col-span-1">
-          <AccountSelect
-            label={t("cards.form.paysWith")}
-            accounts={accounts.data ?? []}
-            value={paymentAccount}
-            onChange={setPaymentAccountId}
-            allowEmpty={t("common.none")}
-          />
-        </div>
+        {borrowed ? null : (
+          <div className="col-span-2 sm:col-span-1">
+            <AccountSelect
+              label={t("cards.form.paysWith")}
+              accounts={accounts.data ?? []}
+              value={paymentAccount}
+              onChange={setPaymentAccountId}
+              allowEmpty={t("common.none")}
+            />
+          </div>
+        )}
       </div>
       <p className="text-xs text-faint">
         {t("cards.form.closingHint")}
         {card ? ` ${t("cards.form.datesHint")}` : ""}
       </p>
+      {borrowed ? <p className="text-xs text-faint">{t("cards.thirdParty.form.hint")}</p> : null}
       <FormFooter error={error}>
         {card ? (
           <Button

@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { Icon } from "@/components/Icon";
 import { Money } from "@/components/Money";
 import { Segmented } from "@/components/Segmented";
+import { cardOptionLabel, isThirdParty, withoutThirdParty } from "@/lib/cards";
 import { errorMessage } from "@/lib/api";
 import { plotValue } from "@/lib/chart";
 import { useFormatMoney, useHideValues } from "@/hooks/useHideValues";
@@ -64,13 +65,15 @@ export function TransactionsScreen({
   const [importing, setImporting] = useState(false);
 
   const [view, setView] = useState<View>("month");
+  const [thirdParty, setThirdParty] = useState<"show" | "hide">("show");
+  const hasThirdParty = transactions.data?.some((item) => isThirdParty(item.card)) ?? false;
 
-  const groups = useMemo(
-    () => groupEntries(matching(transactions.data ?? [], filter, query).filter((item) =>
+  const groups = useMemo(() => {
+    const visible = thirdParty === "hide" ? withoutThirdParty(transactions.data ?? []) : transactions.data ?? [];
+    return groupEntries(matching(visible, filter, query).filter((item) =>
       category?.categoryId === undefined || (item.category?.id ?? null) === category.categoryId
-    ), category?.categoryId === undefined ? summary.data?.invoices ?? [] : []),
-    [transactions.data, summary.data, filter, query, category],
-  );
+    ), category?.categoryId === undefined ? summary.data?.invoices ?? [] : []);
+  }, [transactions.data, summary.data, filter, query, category, thirdParty]);
 
   const hasAny = (transactions.data?.length ?? 0) > 0;
 
@@ -126,6 +129,18 @@ export function TransactionsScreen({
       {view === "recurring" ? null : (
       <div className="filter-toolbar mt-6 flex flex-wrap items-center gap-3">
         <Segmented size="sm" label={t("transactions.filters.label")} value={filter} options={filters.map((item) => ({ ...item, label: t(item.label) }))} onChange={setFilter} />
+        {hasThirdParty && view === "month" ? (
+          <Segmented
+            size="sm"
+            label={t("transactions.filters.thirdParty.label")}
+            value={thirdParty}
+            options={[
+              { value: "show", label: t("transactions.filters.thirdParty.show") },
+              { value: "hide", label: t("transactions.filters.thirdParty.hide") },
+            ]}
+            onChange={setThirdParty}
+          />
+        ) : null}
         <div className="relative w-full @lg:ml-auto @lg:w-64">
           <Icon
             name="search"
@@ -232,7 +247,7 @@ function groupEntries(list: Transaction[], invoices: Summary["invoices"]): Group
     result.push({
       key: `invoice:${cardId}`,
       date: dueDate,
-      title: t("transactions.group.invoice", { name: items[0].card?.name ?? "", date: formatDate(dueDate) }),
+      title: t("transactions.group.invoice", { name: items[0].card ? cardOptionLabel(items[0].card) : "", date: formatDate(dueDate) }),
       items,
       invoice: true,
     });

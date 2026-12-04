@@ -14,6 +14,7 @@ import {
 import { LedgerService } from '../ledger/ledger.service';
 import { monthRange, shiftMonth } from '../ledger/month';
 import { projectCash } from '../ledger/planning';
+import { ownCardScope } from '../ledger/scope';
 import { PrismaService } from '../prisma/prisma.service';
 import { RecurringService } from '../recurring/recurring.service';
 
@@ -73,13 +74,14 @@ export class PlanningService {
     const [entries, accounts, cards, rows, investments] = await Promise.all([
       this.ledger.entries(userId),
       this.ledger.accounts(userId),
-      this.prisma.db.creditCard.findMany({ where: { userId } }),
+      this.ledger.cards(userId),
       this.prisma.db.transaction.findMany({
         where: {
           userId,
           status: { not: 'CANCELED' },
           accountId: { not: null },
           date: monthRange(month),
+          ...ownCardScope,
         },
         orderBy: [{ date: 'asc' }, { createdAt: 'asc' }],
         include: {
@@ -187,17 +189,9 @@ export class PlanningService {
     const [entries, accounts, rules, recurringRows, cards] = await Promise.all([
       this.ledger.entries(userId),
       this.ledger.accounts(userId),
-      this.prisma.db.recurringRule.findMany({ where: { userId } }),
-      this.prisma.db.transaction.findMany({
-        where: { userId, recurringRuleId: { not: null } },
-        select: {
-          recurringRuleId: true,
-          occurrence: true,
-          status: true,
-          amount: true,
-        },
-      }),
-      this.prisma.db.creditCard.findMany({ where: { userId } }),
+      this.ledger.rules(userId),
+      this.ledger.recurringRows(userId),
+      this.ledger.cards(userId),
     ]);
     const posted = entries.filter((e) => e.status !== 'PENDING');
     const cash = availableCash(accounts, entriesUntil(posted, now));

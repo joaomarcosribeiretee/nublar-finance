@@ -7,7 +7,10 @@ import { Icon } from "@/components/Icon";
 import { Money } from "@/components/Money";
 import { ErrorNote, PageHeader, Panel, ProgressBar, StatStrip, Stepper } from "@/components/Page";
 import { Segmented } from "@/components/Segmented";
+import { OwnerBadge } from "@/components/OwnerBadge";
 import { PayForm, StatusPill } from "@/features/cards/CardsScreen";
+import { HolderPaidButton, paymentLabel } from "@/features/cards/ThirdParty";
+import { cardOptionLabel, isThirdParty } from "@/lib/cards";
 import { errorMessage } from "@/lib/api";
 import { shiftMonth, todayLocal } from "@/lib/dates";
 import { percentOf } from "@/lib/money";
@@ -54,7 +57,7 @@ export function InvoicesScreen({
                 size="sm"
                 label={t("transactions.form.card")}
                 value={card.id}
-                options={list.map((item) => ({ value: item.id, label: item.name }))}
+                options={list.map((item) => ({ value: item.id, label: cardOptionLabel(item) }))}
                 onChange={setCardId}
               />
             ) : (
@@ -66,7 +69,7 @@ export function InvoicesScreen({
               >
                 {list.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.name}
+                    {cardOptionLabel(item)}
                   </option>
                 ))}
               </select>
@@ -110,6 +113,8 @@ function CardInvoices({ card, onEdit, onAdd }: { card: Card } & Actions) {
   const paid = data?.status === "PAID";
   const partlyPaid = data && !paid && BigInt(data.paid) > 0n;
   const lastPayment = data?.items.find((item) => item.type === "CARD_PAYMENT");
+  // The holder pays a third-party card: no "pay with my account" here.
+  const borrowed = isThirdParty(card);
 
   function goTo(next: string) {
     setMonth(next);
@@ -129,7 +134,10 @@ function CardInvoices({ card, onEdit, onAdd }: { card: Card } & Actions) {
             onPrevious={() => goTo(shiftMonth(month, -1))}
             onNext={() => goTo(shiftMonth(month, 1))}
           />
-          {data ? <StatusPill status={data.status} /> : null}
+          <span className="flex items-center gap-2">
+            <OwnerBadge card={card} />
+            {data ? <StatusPill status={data.status} /> : null}
+          </span>
         </div>
 
         <div className="mt-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
@@ -150,7 +158,9 @@ function CardInvoices({ card, onEdit, onAdd }: { card: Card } & Actions) {
                 {paid && lastPayment
                   ? lastPayment.account
                     ? t("invoices.paidOnWith", { date: formatDate(lastPayment.date), account: lastPayment.account.name })
-                    : t("invoices.paidOn", { date: formatDate(lastPayment.date) })
+                    : borrowed
+                      ? `${t("invoices.paidOn", { date: formatDate(lastPayment.date) })} · ${paymentLabel(lastPayment, card)}`
+                      : t("invoices.paidOn", { date: formatDate(lastPayment.date) })
                   : t("cards.detail.dates", { closing: formatDate(data.closingDate), due: formatDate(data.dueDate) })}
               </p>
             ) : null}
@@ -163,7 +173,10 @@ function CardInvoices({ card, onEdit, onAdd }: { card: Card } & Actions) {
               </p>
             ) : null}
           </div>
-          {data && !paid && BigInt(data.remaining) > 0n && !paying ? (
+          {data && !paid && BigInt(data.remaining) > 0n && borrowed ? (
+            <HolderPaidButton card={card} month={month} />
+          ) : null}
+          {data && !paid && BigInt(data.remaining) > 0n && !paying && !borrowed ? (
             <Button variant="primary" onClick={() => setPaying(true)}>
               {partlyPaid ? t("invoices.payRest") : t("cards.pay.action")}
             </Button>
@@ -231,7 +244,7 @@ function CardInvoices({ card, onEdit, onAdd }: { card: Card } & Actions) {
               {t("invoices.addPurchase")}
             </Button>
           </div>
-          <Items items={data.items} onEdit={onEdit} />
+          <Items items={data.items} card={card} onEdit={onEdit} />
         </>
       ) : (
         <div className="skeleton h-48 rounded-3xl" />
@@ -315,7 +328,7 @@ function purchaseDateFor(invoice: Invoice): string {
   return todayLocal(day);
 }
 
-function Items({ items, onEdit }: { items: InvoiceItem[]; onEdit: Actions["onEdit"] }) {
+function Items({ items, card, onEdit }: { items: InvoiceItem[]; card: Card; onEdit: Actions["onEdit"] }) {
   const { t } = useTranslation();
   if (items.length === 0) {
     return (
@@ -351,7 +364,7 @@ function Items({ items, onEdit }: { items: InvoiceItem[]; onEdit: Actions["onEdi
                     <span className="flex items-center gap-2 text-sm">
                       <span className="truncate">
                         {item.type === "CARD_PAYMENT"
-                          ? t("cards.detail.payment", { account: item.account?.name ?? "" })
+                          ? paymentLabel(item, card)
                           : item.description || (item.category ? categoryLabel(item.category.name) : null)}
                       </span>
                       {item.status === "PENDING" ? (

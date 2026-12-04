@@ -29,7 +29,12 @@
     "all": "All",
     "expense": "Expenses",
     "income": "Income",
-    "transfer": "Transfers"
+    "transfer": "Transfers",
+    "thirdParty": {
+      "label": "Third-party cards",
+      "show": "With third-party",
+      "hide": "Mine only"
+    }
   },
   "views": {
     "label": "What to see",

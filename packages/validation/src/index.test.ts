@@ -6,6 +6,7 @@ import {
   createInvestmentSchema,
   updateInvestmentSchema,
   cardPurchaseSchema,
+  creditCardSchema,
   createTransactionSchema,
   recurringRuleSchema,
   moneyAmountSchema,
@@ -265,5 +266,50 @@ describe("bitcoin in sats", () => {
     expect(updateInvestmentSchema.safeParse({ ...base, quantity: "0,12345678" }).success).toBe(true);
     // Other coins keep any precision.
     expect(updateInvestmentSchema.safeParse({ ...base, coinId: "ethereum", quantity: "0.123456789" }).success).toBe(true);
+  });
+});
+
+describe("third-party cards", () => {
+  const base = {
+    name: "Ourocard do pai",
+    limit: "500000",
+    closingDay: 2,
+    dueDay: 13,
+    paymentAccountId: "6d8f4a2e-1c3b-4e5a-9f70-1a2b3c4d5e6f",
+  };
+
+  it("defaults to the user's own card", () => {
+    const card = creditCardSchema.parse(base);
+    expect(card.ownership).toBe("OWN");
+    expect(card.ownerName).toBe("");
+    expect(card.monthlyCap).toBeNull();
+  });
+
+  it("needs a holder and drops the payment account", () => {
+    expect(
+      creditCardSchema.safeParse({ ...base, ownership: "THIRD_PARTY" }).success,
+    ).toBe(false);
+    const card = creditCardSchema.parse({
+      ...base,
+      ownership: "THIRD_PARTY",
+      ownerName: " Pai ",
+      monthlyCap: "50000",
+    });
+    expect(card).toMatchObject({
+      ownerName: "Pai",
+      paymentAccountId: null,
+      monthlyCap: 50000n,
+    });
+  });
+
+  it("rejects a cap that is not positive", () => {
+    expect(
+      creditCardSchema.safeParse({
+        ...base,
+        ownership: "THIRD_PARTY",
+        ownerName: "Pai",
+        monthlyCap: "0",
+      }).success,
+    ).toBe(false);
   });
 });

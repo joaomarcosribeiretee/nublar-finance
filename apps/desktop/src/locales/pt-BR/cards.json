@@ -51,5 +51,51 @@
     "paysWith": "Paga com",
     "closingHint": "Compras no dia do fechamento ou depois entram na fatura seguinte.",
     "datesHint": "Mudar as datas vale para novas compras."
+  },
+  "thirdParty": {
+    "badge": "do {{owner}}",
+    "mine": "Meus cartões",
+    "section": "Cartões de terceiros",
+    "sectionHint": "Não entram no seu patrimônio, orçamentos, análises, calendário nem projeção.",
+    "form": {
+      "ownership": "De quem é o cartão",
+      "own": "Meu",
+      "thirdParty": "De terceiro",
+      "ownerName": "Titular",
+      "ownerPlaceholder": "Ex.: Pai",
+      "cap": "Teto mensal (opcional)",
+      "hint": "Quem paga a fatura é o titular. O que você gastar nele não conta como seu, a não ser o que você devolver."
+    },
+    "panel": {
+      "title": "Uso no mês",
+      "spentOfCap": "<spent/> de <cap/>",
+      "spent": "Gasto na fatura",
+      "left": "Ainda cabe <amount/>",
+      "over": "Passou do teto em <amount/>",
+      "noCap": "Sem teto mensal. Defina um em Editar cartão.",
+      "categories": "Por categoria",
+      "history": "Últimos 6 meses",
+      "purchases": "Compras do mês"
+    },
+    "holder": {
+      "markPaid": "Marcar como paga pelo titular",
+      "marked": "Fatura marcada como paga pelo titular",
+      "paidBy": "Pago pelo titular ({{owner}})",
+      "noPayHint": "Quem paga esta fatura é o titular, não uma conta sua."
+    },
+    "reimburse": {
+      "action": "Devolvi ao titular",
+      "hint": "Vira uma despesa sua, na conta e categoria escolhidas. Só esse valor conta como gasto seu.",
+      "account": "Saiu da conta",
+      "category": "Categoria",
+      "description": "Descrição (opcional)",
+      "submit": "Registrar devolução",
+      "done": "Devolução registrada",
+      "errors": {
+        "amount": "Informe um valor, por exemplo 150,00.",
+        "account": "Escolha a conta de onde saiu o dinheiro.",
+        "category": "Escolha uma categoria de despesa."
+      }
+    }
   }
 }

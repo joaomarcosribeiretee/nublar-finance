@@ -29,7 +29,12 @@
     "all": "Todos",
     "expense": "Despesas",
     "income": "Receitas",
-    "transfer": "Transferências"
+    "transfer": "Transferências",
+    "thirdParty": {
+      "label": "Cartões de terceiros",
+      "show": "Com terceiros",
+      "hide": "Só meus"
+    }
   },
   "views": {
     "label": "O que ver",

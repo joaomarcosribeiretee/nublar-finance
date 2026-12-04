@@ -328,6 +328,7 @@ Decisões já tomadas:
 - [Compromissos](decisions/0001-regras-de-compromissos.md)
 - [Investimentos e análises](decisions/0002-investimentos-e-analises.md)
 - [Planejamento e importação](decisions/0003-planejamento-e-importacao.md)
+- [Cartões de terceiros](decisions/0006-cartoes-de-terceiros.md)
 
 ---
 

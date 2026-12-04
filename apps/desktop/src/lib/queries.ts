@@ -19,6 +19,11 @@ export type InvoiceStatus = "EMPTY" | "OPEN" | "CLOSED" | "PAID" | "OVERDUE";
 
 type Ref = { id: string; name: string };
 
+export type CardOwnership = "OWN" | "THIRD_PARTY";
+
+/** A card as transactions reference it: enough to show the holder badge. */
+export type CardRef = Ref & { ownership: CardOwnership; ownerName: string };
+
 export type Institution = {
   id: string;
   name: string;
@@ -61,7 +66,7 @@ export type Transaction = {
   account: Ref | null;
   destinationAccount: Ref | null;
   category: Ref | null;
-  card: Ref | null;
+  card: CardRef | null;
   investment: Ref | null;
   purchase: {
     id: string;
@@ -92,6 +97,11 @@ export type Card = {
   dueDay: number;
   paymentAccountId: string | null;
   institutionId: string | null;
+  ownership: CardOwnership;
+  /** Holder of a third-party card, e.g. "Pai". */
+  ownerName: string;
+  /** Monthly cap the user sets for a third-party card. */
+  monthlyCap: string | null;
   debt: string;
   available: string;
   currentInvoice: InvoiceSummary;
@@ -161,6 +171,22 @@ export type CardInput = {
   dueDay: number;
   paymentAccountId: string | null;
   institutionId: string | null;
+  /** Defaults to the user's own card. */
+  ownership?: CardOwnership;
+  ownerName?: string;
+  monthlyCap?: string | null;
+};
+
+/** Spending of a third-party card on one invoice against its cap. */
+export type CardPanel = {
+  month: string;
+  spent: string;
+  cap: string | null;
+  remaining: string | null;
+  usedBps: number | null;
+  status: BudgetStatus | null;
+  categories: { categoryId: string | null; name: string | null; amount: string }[];
+  history: { month: string; spent: string }[];
 };
 
 export type RecurringInput = {
@@ -432,6 +458,7 @@ const keys = {
   transactions: (month: string) => ["transactions", month] as const,
   summary: (month: string) => ["summary", month] as const,
   invoice: (cardId: string, month: string) => ["invoice", cardId, month] as const,
+  cardPanel: (cardId: string, month: string) => ["invoice", cardId, month, "panel"] as const,
 };
 
 export function useAccounts() {
@@ -555,6 +582,15 @@ export function useInvoice(cardId: string, month: string) {
   });
 }
 
+export function useCardPanel(cardId: string, month: string, enabled = true) {
+  return useQuery({
+    queryKey: keys.cardPanel(cardId, month),
+    queryFn: () => api<CardPanel>(`/cards/${cardId}/panel/${month}`),
+    placeholderData: (previous) => previous,
+    enabled,
+  });
+}
+
 /** Anything that moves money changes balances, lists and the dashboard. */
 function useInvalidateMoney() {
   const client = useQueryClient();
@@ -643,6 +679,28 @@ export const usePayInvoice = () =>
   useMoneyMutation(
     ({ cardId, ...input }: { cardId: string; accountId: string; amount: string; date: string; invoiceMonth: string }) =>
       api(`/cards/${cardId}/payments`, json("POST", input)),
+  );
+
+/** The holder paid a third-party card's invoice: no account of the user moves. */
+export const useMarkPaidByHolder = () =>
+  useMoneyMutation(({ cardId, ...input }: { cardId: string; invoiceMonth: string; date: string }) =>
+    api(`/cards/${cardId}/holder-payments`, json("POST", input)),
+  );
+
+/** "Devolvi ao titular": becomes an expense on the user's account. */
+export const useReimburseHolder = () =>
+  useMoneyMutation(
+    ({
+      cardId,
+      ...input
+    }: {
+      cardId: string;
+      accountId: string;
+      categoryId: string;
+      amount: string;
+      date: string;
+      description?: string;
+    }) => api(`/cards/${cardId}/reimbursements`, json("POST", input)),
   );
 
 export const useSaveRecurring = () =>

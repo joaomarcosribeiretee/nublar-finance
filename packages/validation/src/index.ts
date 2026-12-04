@@ -151,13 +151,55 @@ const dayOfMonthSchema = z
   .min(1, msg("dayOfMonth"))
   .max(31, msg("dayOfMonth"));
 
-export const creditCardSchema = z.object({
-  name: nameSchema,
-  limit: moneyAmountSchema.refine((v) => v >= 0n, msg("limitNegative")),
-  closingDay: dayOfMonthSchema,
-  dueDay: dayOfMonthSchema,
-  paymentAccountId: z.string().uuid().nullable().optional(),
-  institutionId: institutionIdSchema.optional(),
+export const cardOwnershipSchema = z.enum(["OWN", "THIRD_PARTY"]);
+
+/**
+ * A third-party card (someone else's card the user borrows) names its
+ * holder and has no payment account: the holder pays the bill.
+ */
+export const creditCardSchema = z
+  .object({
+    name: nameSchema,
+    limit: moneyAmountSchema.refine((v) => v >= 0n, msg("limitNegative")),
+    closingDay: dayOfMonthSchema,
+    dueDay: dayOfMonthSchema,
+    paymentAccountId: z.string().uuid().nullable().optional(),
+    institutionId: institutionIdSchema.optional(),
+    ownership: cardOwnershipSchema.default("OWN"),
+    ownerName: z.string().trim().max(60, msg("nameTooLong")).optional(),
+    monthlyCap: positiveMinorAmountSchema.nullable().optional(),
+  })
+  .superRefine((card, context) => {
+    if (card.ownership === "THIRD_PARTY" && !card.ownerName) {
+      context.addIssue({
+        code: "custom",
+        message: msg("ownerNameRequired"),
+        path: ["ownerName"],
+      });
+    }
+  })
+  .transform((card) =>
+    card.ownership === "THIRD_PARTY"
+      ? { ...card, paymentAccountId: null, ownerName: card.ownerName ?? "" }
+      : { ...card, ownerName: "", monthlyCap: null },
+  );
+
+/** The holder paid a third-party card invoice; no account of the user moves. */
+export const holderPaymentSchema = z.object({
+  invoiceMonth: calendarMonthSchema,
+  date: calendarDateSchema,
+});
+
+/**
+ * "Devolvi ao titular": money the user gave back to a third-party card's
+ * holder. It is the only part of that card that becomes the user's expense.
+ */
+export const holderReimbursementSchema = z.object({
+  accountId: z.string().uuid(msg("chooseAccount")),
+  categoryId: z.string().uuid(msg("chooseCategory")),
+  amount: positiveMinorAmountSchema,
+  date: calendarDateSchema,
+  description: z.string().trim().max(200, msg("descriptionTooLong")).optional(),
 });
 
 export const cardPurchaseSchema = z.object({
@@ -509,6 +551,9 @@ export type CreateCategoryInput = z.infer<typeof createCategorySchema>;
 export type CreditCardInput = z.infer<typeof creditCardSchema>;
 export type CardPurchaseInput = z.infer<typeof cardPurchaseSchema>;
 export type CardPaymentInput = z.infer<typeof cardPaymentSchema>;
+export type CardOwnership = z.infer<typeof cardOwnershipSchema>;
+export type HolderPaymentInput = z.infer<typeof holderPaymentSchema>;
+export type HolderReimbursementInput = z.infer<typeof holderReimbursementSchema>;
 export type RecurringRuleInput = z.infer<typeof recurringRuleSchema>;
 export type CreateTransactionInput = z.infer<typeof createTransactionSchema>;
 
