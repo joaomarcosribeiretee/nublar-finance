@@ -136,5 +136,40 @@
       "title": "No fixed bills this month",
       "description": "Add streaming, gym, rent and other charges under Transactions → Recurring to see how much of your income they take."
     }
+  },
+  "cards": {
+    "title": "Cards and invoices",
+    "subtitle": "Your own cards only; third-party ones stay out",
+    "limit": {
+      "label": "Limit used",
+      "now": "Now",
+      "forecast": "With what is already scheduled",
+      "of": "<used/> of <limit/>"
+    },
+    "next": {
+      "label": "{{month}} invoice",
+      "due": "due {{date}}",
+      "confirmed": "Confirmed",
+      "scheduled": "Scheduled",
+      "installments": "Installments"
+    },
+    "history": "Invoices over the last 12 months",
+    "historyCell": "{{month}}: {{amount}}",
+    "committed": {
+      "title": "Installments on the coming invoices",
+      "subtitle": "Already committed, across all your cards"
+    },
+    "plans": {
+      "title": "When each installment plan ends",
+      "progress": "installment {{next}} of {{count}}",
+      "ends": "ends {{month}}",
+      "left_one": "{{count}} left · {{amount}}",
+      "left_other": "{{count}} left · {{amount}}",
+      "none": "No installment plans running."
+    },
+    "empty": {
+      "title": "No cards of your own yet",
+      "description": "Add a card under Cards to follow invoices, limit and installments here."
+    }
   }
 }

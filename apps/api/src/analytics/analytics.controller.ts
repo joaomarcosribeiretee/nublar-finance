@@ -27,4 +27,9 @@ export class AnalyticsController {
   subscriptions(@CurrentUser() user: AuthUser, @Query('month') month?: string) {
     return this.analytics.subscriptions(user.id, month);
   }
+
+  @Get('cards')
+  cards(@CurrentUser() user: AuthUser, @Query('month') month?: string) {
+    return this.analytics.cards(user.id, month);
+  }
 }
