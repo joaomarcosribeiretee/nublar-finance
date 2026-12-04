@@ -17,6 +17,7 @@ import {
   type Transaction,
 } from "@/lib/queries";
 import { NetWorthSparkline } from "./NetWorthSparkline";
+import { FinancialHealthCard } from "./FinancialHealth";
 import { ListSkeleton } from "@/features/transactions/TransactionsScreen";
 import { TransactionRow } from "@/features/transactions/TransactionRow";
 import { BudgetOverview } from "@/features/planning/BudgetOverview";
@@ -116,6 +117,8 @@ export function HomeScreen({
           <NetWorthSparkline month={month} onOpen={onAnalytics} />
         </aside>
       </header>
+
+      <FinancialHealthCard month={month} onAnalytics={onAnalytics} />
 
       <BudgetOverview
         month={month}

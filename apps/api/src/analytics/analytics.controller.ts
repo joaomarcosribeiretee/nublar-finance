@@ -37,4 +37,9 @@ export class AnalyticsController {
   spending(@CurrentUser() user: AuthUser, @Query('month') month?: string) {
     return this.analytics.spending(user.id, month);
   }
+
+  @Get('health')
+  health(@CurrentUser() user: AuthUser, @Query('month') month?: string) {
+    return this.analytics.health(user.id, month);
+  }
 }

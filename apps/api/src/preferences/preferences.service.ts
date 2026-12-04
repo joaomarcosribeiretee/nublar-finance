@@ -21,6 +21,7 @@ function serialize(row: UserPreferences): Preferences {
     currency: DEFAULT_PREFERENCES.currency,
     monthStartDay: row.monthStartDay,
     hideValues: row.hideValues,
+    savingsGoalBps: row.savingsGoalBps,
     onboardingState: onboardingStateSchema
       .catch(DEFAULT_PREFERENCES.onboardingState)
       .parse(row.onboardingState),

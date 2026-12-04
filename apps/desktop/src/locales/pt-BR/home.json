@@ -51,5 +51,38 @@
     "invoice": "Fatura {{name}}",
     "due": "Vence {{when}}",
     "overdue": "Venceu {{when}}"
+  },
+  "health": {
+    "title": "Saúde financeira",
+    "subtitle": "Só o que é seu; os cartões de terceiros ficam de fora",
+    "open": "Ver análises",
+    "commitment": {
+      "label": "Renda comprometida",
+      "detail": "Fixos e assinaturas <fixed/> + parcelas <installments/> de <income/> de renda",
+      "noIncome": "Sem renda prevista no mês"
+    },
+    "savings": {
+      "label": "Poupança prevista",
+      "goal": "Meta",
+      "goalOption": "{{percent}}",
+      "reached": "Na meta",
+      "below": "Faltam {{points}} pontos para a meta",
+      "noIncome": "Sem renda prevista no mês"
+    },
+    "reserve": {
+      "label": "Reserva",
+      "months": "{{value}} meses",
+      "month": "{{value}} mês",
+      "empty": "Precisa de um mês completo de gastos"
+    },
+    "result": {
+      "label": "Resultado previsto",
+      "detail": "Entrou <received/> − saiu <spent/> − ainda vai sair <toLeave/>",
+      "incoming": "Com <toReceive/> que ainda vai entrar: <expected/>"
+    },
+    "empty": {
+      "title": "Ainda sem números deste mês",
+      "description": "Lance receitas, gastos ou recorrências para ver quanto da renda já está comprometido e quanto deve sobrar."
+    }
   }
 }

@@ -590,6 +590,12 @@ export const preferencesSchema = z.object({
     .min(1, msg("monthStartDay"))
     .max(28, msg("monthStartDay")),
   hideValues: z.boolean(),
+  /** Share of the income the user aims to save each month, in basis points. */
+  savingsGoalBps: z
+    .number({ error: msg("savingsGoal") })
+    .int(msg("savingsGoal"))
+    .min(0, msg("savingsGoal"))
+    .max(10000, msg("savingsGoal")),
   onboardingState: onboardingStateSchema,
   tipsSeen: tipsSeenSchema,
 });
@@ -610,6 +616,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   currency: INITIAL_CURRENCY,
   monthStartDay: 1,
   hideValues: false,
+  savingsGoalBps: 2000,
   onboardingState: { completed: false, step: null, skipped: false },
   tipsSeen: [],
 };

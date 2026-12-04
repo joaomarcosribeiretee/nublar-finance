@@ -671,6 +671,22 @@ export function useSpending(month: string) {
   });
 }
 
+export type FinancialHealth = {
+  month: string;
+  commitment: { income: string; fixed: string; installments: string; total: string; bps: number | null };
+  result: { received: string; spent: string; toLeave: string; toReceive: string; value: string; expected: string };
+  savings: { income: string; saved: string; bps: number | null };
+  hasData: boolean;
+};
+
+export function useFinancialHealth(month: string) {
+  return useQuery({
+    queryKey: ["analytics", "health", month],
+    queryFn: () => api<FinancialHealth>(`/analytics/health?month=${month}`),
+    placeholderData: (previous) => previous,
+  });
+}
+
 export function useBudgets(month: string) {
   return useQuery({
     queryKey: ["budgets", month],

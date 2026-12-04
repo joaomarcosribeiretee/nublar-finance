@@ -172,6 +172,12 @@ describe("preferences", () => {
     });
   });
 
+  it("keeps the savings goal between 0% and 100%", () => {
+    expect(updatePreferencesSchema.safeParse({ savingsGoalBps: 2500 }).success).toBe(true);
+    expect(updatePreferencesSchema.safeParse({ savingsGoalBps: 10001 }).success).toBe(false);
+    expect(updatePreferencesSchema.safeParse({ savingsGoalBps: 12.5 }).success).toBe(false);
+  });
+
   it("rejects a month start past day 28", () => {
     expect(
       updatePreferencesSchema.safeParse({ monthStartDay: 29 }).success,

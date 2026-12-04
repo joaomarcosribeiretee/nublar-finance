@@ -310,6 +310,14 @@ const screens: [
     'Análises: para onde o dinheiro foi (mês anterior)',
     (s) => s.analytics.spending(USER, previous),
   ],
+  [
+    'Início: saúde financeira (renda comprometida, resultado previsto)',
+    (s) => s.analytics.health(USER, current),
+  ],
+  [
+    'Início: saúde financeira do mês seguinte',
+    (s) => s.analytics.health(USER, next),
+  ],
   ['Orçamentos do mês seguinte', (s) => s.budgets.list(USER, next)],
   ['Calendário e saldo previsto', (s) => s.planning.calendar(USER, current)],
   ['Calendário do mês seguinte', (s) => s.planning.calendar(USER, next)],
