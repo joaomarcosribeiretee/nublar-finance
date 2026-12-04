@@ -25,6 +25,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { budgetPlan } from './budget-plan';
 import { moneyJson } from './money-json';
+import { subscriptions } from './subscriptions';
 
 const assetClassNames = {
   FIXED_INCOME: 'Renda fixa',
@@ -341,6 +342,32 @@ export class AnalyticsService {
           amount: budget.amount,
         })),
         entries,
+      }),
+    );
+  }
+
+  /** Block "Assinaturas": monthly recurring expenses against the income. */
+  async subscriptions(userId: string, rawMonth: string | undefined) {
+    const month = rawMonth ?? thisMonth();
+    if (!calendarMonthSchema.safeParse(month).success) {
+      throw new BadRequestException('Mês deve usar AAAA-MM');
+    }
+    const [rules, rows, entries, categories] = await Promise.all([
+      this.ledger.rules(userId),
+      this.ledger.recurringRows(userId),
+      this.ledger.entries(userId),
+      this.prisma.db.category.findMany({
+        where: { userId },
+        select: { id: true, name: true },
+      }),
+    ]);
+    return moneyJson(
+      subscriptions({
+        month,
+        rules,
+        rows,
+        entries,
+        categories: new Map(categories.map((c) => [c.id, c.name])),
       }),
     );
   }

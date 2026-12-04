@@ -548,6 +548,40 @@ export function useBudgetPlan(month: string) {
   });
 }
 
+export type SubscriptionItem = {
+  id: string;
+  description: string;
+  category: { id: string; name: string };
+  onCard: boolean;
+  dayOfMonth: number;
+  amount: string;
+  yearly: string;
+  previous: string | null;
+  increase: string | null;
+  increaseBps: number | null;
+  isNew: boolean;
+};
+
+export type Subscriptions = {
+  month: string;
+  total: string;
+  yearly: string;
+  income: string;
+  incomeBps: number | null;
+  count: number;
+  items: SubscriptionItem[];
+  increases: string[];
+  added: string[];
+};
+
+export function useSubscriptions(month: string) {
+  return useQuery({
+    queryKey: ["analytics", "subscriptions", month],
+    queryFn: () => api<Subscriptions>(`/analytics/subscriptions?month=${month}`),
+    placeholderData: (previous) => previous,
+  });
+}
+
 export function useBudgets(month: string) {
   return useQuery({
     queryKey: ["budgets", month],

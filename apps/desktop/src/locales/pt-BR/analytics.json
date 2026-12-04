@@ -115,5 +115,26 @@
       "action": "Criar orçamento"
     },
     "others": "Demais categorias"
+  },
+  "subscriptions": {
+    "title": "Assinaturas e contas fixas",
+    "subtitle_one": "{{count}} cobrança por mês",
+    "subtitle_other": "{{count}} cobranças por mês",
+    "total": "Por mês",
+    "yearly": "Por ano",
+    "ofIncome": "Da renda do mês",
+    "noIncome": "Sem renda no mês",
+    "perYear": "{{amount}} por ano",
+    "day": "dia {{day}}",
+    "card": "no cartão",
+    "increase": "Subiu {{amount}} ({{percent}}) em relação a {{month}}",
+    "increasesTitle": "Ficaram mais caras",
+    "new": "Nova",
+    "addedTitle": "Começaram este mês",
+    "list": "Do maior para o menor",
+    "empty": {
+      "title": "Nenhuma conta fixa neste mês",
+      "description": "Cadastre streaming, academia, aluguel e outras cobranças em Lançamentos → Recorrentes para ver quanto elas pesam na renda."
+    }
   }
 }

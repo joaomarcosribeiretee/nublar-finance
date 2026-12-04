@@ -43,6 +43,7 @@ import { useAnalytics, type Analytics, type AssetClass } from "@/lib/queries";
 import { IncomeSplitCard, ReserveCard, SpendingPace } from "./Insights";
 import { BudgetOverview } from "@/features/planning/BudgetOverview";
 import { BudgetPlanCard } from "./BudgetPlan";
+import { SubscriptionsCard } from "./Subscriptions";
 import { categoryLabel } from "@/lib/categories";
 import { formatMonth, formatPercent } from "@/lib/format";
 
@@ -137,6 +138,7 @@ export function AnalyticsScreen({
               <SpendingPace month={data?.to ?? month} />
               <BudgetOverview month={data?.to ?? month} onManage={onBudgets} onCategory={onInspectCategory} />
               <BudgetPlanCard month={data?.to ?? month} onManage={onBudgets} />
+              <SubscriptionsCard month={data?.to ?? month} />
               <IncomeSplitCard data={data} />
               <IncomeExpenseChart data={data} dim={dim} />
               <CategoriesCard data={data} dim={dim} />
