@@ -14,3 +14,6 @@ Thumbs.db
 
 # Local design skills (reference only, never committed)
 visant-skills-public
+
+# Claude Code: overrides pessoais
+.claude/settings.local.json
