@@ -19,7 +19,7 @@ import {
   type AccountType,
 } from "@/lib/queries";
 import { OpeningBalanceField } from "./AccountForm";
-import { ColorPicker } from "./InstitutionForm";
+import { ColorPicker } from "@/components/ColorPicker";
 
 type Product = "CARD" | Exclude<AccountType, "CASH" | "OTHER">;
 

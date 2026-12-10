@@ -10,9 +10,11 @@
     "build": "turbo build",
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
-    "test": "turbo test"
+    "test": "turbo test",
+    "arch": "depcruise apps/api/src apps/desktop/src qa --config .dependency-cruiser.cjs && node scripts/check-module-cycles.mjs"
   },
   "devDependencies": {
+    "dependency-cruiser": "17.3.1",
     "turbo": "^2.6.1"
   },
   "pnpm": {

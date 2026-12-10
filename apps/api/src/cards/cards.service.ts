@@ -17,9 +17,7 @@ import { parseBody } from '../common/parse-body';
 import { assertInstitution } from '../institutions/assert-institution';
 import { today } from '../common/today';
 import {
-  invoiceDates,
   invoiceMonthFor,
-  invoiceStatus,
   splitInstallments,
   type CardCycle,
 } from '../ledger/cards';
@@ -29,6 +27,7 @@ import {
   monthExpenseByCategory,
   type LedgerEntry,
 } from '../ledger/ledger';
+import { describeInvoice } from '../ledger/invoice';
 import { budgetStatus } from '../ledger/planning';
 import { isThirdParty, type CardOwnership } from '../ledger/scope';
 import { LedgerService } from '../ledger/ledger.service';
@@ -492,26 +491,6 @@ export class CardsService {
 function formatReais(minor: bigint): string {
   const reais = (minor / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   return `R$ ${reais},${(minor % 100n).toString().padStart(2, '0')}`;
-}
-
-export function describeInvoice(
-  card: Card,
-  month: string,
-  entries: LedgerEntry[],
-  now: string,
-) {
-  const totals = invoiceTotals(card.id, month, entries);
-  const dates = invoiceDates(month, card);
-  const remaining = totals.total - totals.paid;
-  return {
-    month,
-    ...dates,
-    total: totals.total.toString(),
-    paid: totals.paid.toString(),
-    scheduled: totals.scheduled.toString(),
-    remaining: (remaining > 0n ? remaining : 0n).toString(),
-    status: invoiceStatus({ ...totals, ...dates, today: now }),
-  };
 }
 
 function serializeCard(card: Card) {

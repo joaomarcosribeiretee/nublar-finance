@@ -20,7 +20,8 @@ import {
   useSaveBudget,
   type Budgets,
 } from "@/lib/queries";
-import { budgetTone, monthProgress } from "./BudgetOverview";
+import { monthProgress } from "./BudgetOverview";
+import { budgetTone } from "@/lib/budget";
 import { categoryLabel } from "@/lib/categories";
 import { formatMonth, formatPercent } from "@/lib/format";
 
