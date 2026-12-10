@@ -153,13 +153,11 @@ nublar/
 
 apps/
 ├── desktop/
-│   └── Electron + React
+│   └── React: web, PWA, Electron e, depois,
+│       Capacitor para as lojas (decisions/0007)
 │
-├── api/
-│   └── NestJS
-│
-└── mobile/
-    └── React Native (futuro)
+└── api/
+    └── NestJS
 
 assets/
 └── logo.png
@@ -329,6 +327,7 @@ Decisões já tomadas:
 - [Investimentos e análises](decisions/0002-investimentos-e-analises.md)
 - [Planejamento e importação](decisions/0003-planejamento-e-importacao.md)
 - [Cartões de terceiros](decisions/0006-cartoes-de-terceiros.md)
+- [Plataformas e distribuição](decisions/0007-plataformas-e-distribuicao.md)
 
 ---
 
