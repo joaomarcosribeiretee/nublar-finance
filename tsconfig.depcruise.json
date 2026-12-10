@@ -1,0 +1,12 @@
+{
+  "//": "Only for dependency-cruiser: resolves the desktop's @/ alias from the repo root.",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "allowJs": false,
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "paths": { "@/*": ["apps/desktop/src/*"] }
+  },
+  "include": ["apps/api/src", "apps/desktop/src", "qa"]
+}
