@@ -54,7 +54,7 @@ Ao terminar a preparação, informe ao usuário em uma linha: a issue, a branch 
   - NestJS + Prisma;
   - migration nova em `apps/api/prisma/migrations` quando o schema mudar;
   - validação compartilhada em `packages/validation` (zod).
-- **Testes:** escreva testes para a lógica nova (vitest no desktop, jest/spec na API).
+- **Testes:** escreva testes para a lógica nova (vitest no desktop, jest/spec na API). Se a issue entrega algo que o usuário vê, escreva também o teste do agente cliente em `qa/tests/` a partir dos critérios de aceite, em commit separado `test(qa): ...`, e atualize a cobertura no `qa/README.md` (regra 3 do `CLAUDE.md`). O PR só está pronto com o comentário do QA ✅ no preview.
 - **Princípios do produto:** simples, claro, pouca fricção. Na dúvida entre duas soluções, escolha a mais simples.
 - **Escopo:** não faça mudanças fora da issue. Se achar algo relevante fora do escopo, anote para o resumo final como sugestão de issue nova.
 
