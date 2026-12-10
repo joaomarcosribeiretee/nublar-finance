@@ -9,7 +9,7 @@ Por quê: teste escrito junto com o código tende a confirmar o que o código j�
 1. **Nunca a conta pessoal.** Só a conta de QA (`QA_EMAIL`). A API filtra tudo pelo usuário logado; dados de outra conta não aparecem nem mudam.
 2. **Limpa o que cria.** Teste que cria lançamento, conta ou cartão apaga no fim.
 3. **Seletores de usuário:** texto visível, `getByRole`, `getByLabel`. Nada de classe CSS ou id interno.
-4. **Separação de tarefas:** a tarefa que muda o app não muda `qa/` no mesmo commit. Se um teste de QA falha, o app é que está errado até prova em contrário.
+4. **Separação:** funcionalidade nova traz o teste de QA no mesmo PR, mas em **commit separado** e escrito a partir do requisito (issue, SPEC), nunca do código. Teste de QA falhando significa app errado até prova em contrário: não altere o teste para ele passar sem explicar no PR. Regra completa no [CLAUDE.md](../CLAUDE.md).
 5. **Cada requisito da [SPEC](../SPEC.md) vira um arquivo** (`rf3-lancamento.spec.ts`, …) quando for coberto.
 
 ## Rodar
