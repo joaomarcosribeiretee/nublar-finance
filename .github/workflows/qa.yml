@@ -1,8 +1,11 @@
 name: QA
 
-# Client agent (qa/) against a published site. Runs after Cloudflare publishes
-# main, or by hand against any URL (e.g. a PR preview).
+# Client agent (qa/) against a published site:
+# - pull_request: the PR's Cloudflare preview, then a comment on the PR with the result.
+# - push to main: production, after Cloudflare publishes it.
+# - workflow_dispatch: any URL, by hand.
 on:
+  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
@@ -18,26 +21,44 @@ concurrency:
 
 jobs:
   qa:
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.56 does not support ubuntu-latest (26.04).
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
       contents: read
       checks: read
+      pull-requests: write
     env:
-      QA_BASE_URL: ${{ inputs.base_url || 'https://nublar-finance.jmribeirete.workers.dev' }}
       QA_API_URL: https://nublar-finance.onrender.com
       QA_EMAIL: ${{ secrets.QA_EMAIL }}
       QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Wait for Cloudflare to publish this commit
-        if: github.event_name == 'push'
+      - name: Pick the site to test
         env:
-          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+          INPUT_URL: ${{ inputs.base_url }}
+        run: |
+          if [ -n "$INPUT_URL" ]; then
+            url="$INPUT_URL"
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            # Cloudflare preview alias: branch lowercased, anything else becomes "-".
+            alias=$(echo "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g')
+            url="https://${alias}-nublar-finance.jmribeirete.workers.dev"
+          else
+            url="https://nublar-finance.jmribeirete.workers.dev"
+          fi
+          echo "QA_BASE_URL=$url" >> "$GITHUB_ENV"
+          echo "Testing $url"
+
+      - name: Wait for Cloudflare to publish this commit
+        if: github.event_name != 'workflow_dispatch'
         run: |
           for i in $(seq 1 40); do
-            result=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/check-runs" \
+            result=$(gh api "repos/${{ github.repository }}/commits/$SHA/check-runs" \
               -q '[.check_runs[] | select(.name | startswith("Workers Builds")) | .conclusion] | first // "pending"')
             echo "Workers Builds: $result"
             [ "$result" = "success" ] && exit 0
@@ -58,6 +79,7 @@ jobs:
           pnpm exec playwright install --with-deps chromium
 
       - name: Run QA
+        id: qa
         working-directory: qa
         run: pnpm test
 
@@ -69,3 +91,26 @@ jobs:
             qa/playwright-report
             qa/test-results
           retention-days: 7
+
+      - name: Comment on the PR
+        if: always() && github.event_name == 'pull_request'
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          OUTCOME: ${{ steps.qa.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          case "$OUTCOME" in
+            success) status="✅ QA passou" ;;
+            failure) status="❌ QA falhou: vídeo e prints em **qa-report**, no fim da execução" ;;
+            *)       status="⚠️ QA não rodou (preview não publicou?)" ;;
+          esac
+          body=$(printf '%s\n\n- Preview: %s\n- Execução: %s\n- Commit: `%s`\n\n<!-- nublar-qa -->' \
+            "$status" "$QA_BASE_URL" "$RUN_URL" "${SHA:0:7}")
+          # One comment per PR, updated on every push.
+          id=$(gh api "repos/${{ github.repository }}/issues/$PR/comments" \
+            -q '[.[] | select(.body | contains("<!-- nublar-qa -->")) | .id] | last // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh pr comment "$PR" --body "$body"
+          fi
