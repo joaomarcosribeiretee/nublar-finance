@@ -1,0 +1,71 @@
+name: QA
+
+# Client agent (qa/) against a published site. Runs after Cloudflare publishes
+# main, or by hand against any URL (e.g. a PR preview).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Site URL to test"
+        required: true
+        default: "https://nublar-finance.jmribeirete.workers.dev"
+
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      checks: read
+    env:
+      QA_BASE_URL: ${{ inputs.base_url || 'https://nublar-finance.jmribeirete.workers.dev' }}
+      QA_API_URL: https://nublar-finance.onrender.com
+      QA_EMAIL: ${{ secrets.QA_EMAIL }}
+      QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wait for Cloudflare to publish this commit
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 40); do
+            result=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/check-runs" \
+              -q '[.check_runs[] | select(.name | startswith("Workers Builds")) | .conclusion] | first // "pending"')
+            echo "Workers Builds: $result"
+            [ "$result" = "success" ] && exit 0
+            [ "$result" = "failure" ] && { echo "Cloudflare build failed"; exit 1; }
+            sleep 15
+          done
+          echo "Timed out waiting for Cloudflare"; exit 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install QA agent
+        working-directory: qa
+        run: |
+          corepack enable
+          pnpm install --ignore-workspace
+          pnpm exec playwright install --with-deps chromium
+
+      - name: Run QA
+        working-directory: qa
+        run: pnpm test
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: qa-report
+          path: |
+            qa/playwright-report
+            qa/test-results
+          retention-days: 7

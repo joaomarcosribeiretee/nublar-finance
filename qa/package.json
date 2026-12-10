@@ -1,0 +1,14 @@
+{
+  "name": "nublar-qa",
+  "private": true,
+  "description": "Client agent: tests the published Nublar like a real user. Knows only URLs and screens, never the app's code.",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}
