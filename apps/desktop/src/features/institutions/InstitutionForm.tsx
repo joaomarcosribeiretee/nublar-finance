@@ -4,30 +4,9 @@ import { Button } from "@/components/Button";
 import { Field, TextInput } from "@/components/Field";
 import { FormFooter } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
+import { ColorPicker } from "@/components/ColorPicker";
 import { errorMessage } from "@/lib/api";
-import { institutionColors } from "@/lib/institutions";
 import { useDeleteInstitution, useUpdateInstitution, type Institution } from "@/lib/queries";
-
-export function ColorPicker({ value, onChange }: { value: string; onChange: (color: string) => void }) {
-  const { t } = useTranslation();
-  const colors = institutionColors.includes(value) ? institutionColors : [value, ...institutionColors];
-  return (
-    <div role="radiogroup" aria-label={t("institutions.form.color")} className="flex flex-wrap gap-2.5">
-      {colors.map((color, index) => (
-        <button
-          key={color}
-          type="button"
-          role="radio"
-          aria-checked={value === color}
-          aria-label={t("institutions.form.colorOption", { index: index + 1 })}
-          className={`h-8 w-8 rounded-full ring-offset-2 ring-offset-surface transition-shadow hover:ring-2 hover:ring-line-strong ${value === color ? "ring-2 ring-foreground hover:ring-foreground" : ""}`}
-          style={{ background: color }}
-          onClick={() => onChange(color)}
-        />
-      ))}
-    </div>
-  );
-}
 
 export function InstitutionForm({ institution, onDone }: { institution: Institution; onDone: () => void }) {
   const { t } = useTranslation();

@@ -21,7 +21,7 @@ import {
   useSaveGoal,
   type Goal,
 } from "@/lib/queries";
-import { ColorPicker } from "@/features/institutions/InstitutionForm";
+import { ColorPicker } from "@/components/ColorPicker";
 import { formatMonth, formatPercent } from "@/lib/format";
 
 export function GoalsScreen() {

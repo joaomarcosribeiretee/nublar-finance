@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import type { TranslationKey } from "@/i18n";
 import { AccountSelect } from "@/components/AccountSelect";
-import { CategoryChips } from "./CategoryChips";
+import { CategoryChips } from "@/components/CategoryChips";
 import { Button } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
 import { Icon } from "@/components/Icon";

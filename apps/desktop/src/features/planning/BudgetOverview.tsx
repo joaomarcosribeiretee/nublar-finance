@@ -6,15 +6,10 @@ import { ErrorNote, Panel, ProgressBar } from "@/components/Page";
 import { errorMessage } from "@/lib/api";
 import { currentMonth, todayLocal } from "@/lib/dates";
 import { useFormatMoney } from "@/hooks/useHideValues";
-import { useBudgets, type BudgetStatus, type Budgets } from "@/lib/queries";
+import { useBudgets, type Budgets } from "@/lib/queries";
+import { budgetTone } from "@/lib/budget";
 import { categoryLabel } from "@/lib/categories";
 import { formatMonth } from "@/lib/format";
-
-export const budgetTone: Record<BudgetStatus, "positive" | "warning" | "negative"> = {
-  OK: "positive",
-  WARNING: "warning",
-  OVER: "negative",
-};
 
 /** Where in the month we are, 0–100, to compare spending against time. */
 export function monthProgress(month: string): number | undefined {
