@@ -1,0 +1,45 @@
+name: Tag
+
+# Every green merge to main gets the next patch tag (v0.1.0, v0.1.1, ...).
+# Minor/major versions (v0.2.0) are tagged by hand; those build the installer.
+# Tags pushed here use GITHUB_TOKEN, so they never trigger other workflows.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tag
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create next patch tag
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if git tag --points-at "$SHA" | grep -q '^v'; then
+            echo "Commit already tagged"; exit 0
+          fi
+          last=$(git tag --list 'v*.*.*' --sort=-v:refname | head -n1)
+          if [ -z "$last" ]; then
+            next=v0.1.0
+          else
+            IFS=. read -r major minor patch <<< "${last#v}"
+            next="v$major.$minor.$((patch + 1))"
+          fi
+          git tag "$next" "$SHA"
+          git push origin "$next"
+          echo "Tagged $SHA as $next" >> "$GITHUB_STEP_SUMMARY"
