@@ -12,7 +12,7 @@ import {
   type CreateTransactionInput,
 } from '@nublar/validation';
 import { CategoryKind } from '../generated/prisma/client';
-import { describeInvoice } from '../cards/cards.service';
+import { describeInvoice } from '../ledger/invoice';
 import { parseBody } from '../common/parse-body';
 import { today } from '../common/today';
 import {

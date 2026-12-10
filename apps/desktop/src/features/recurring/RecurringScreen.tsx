@@ -25,7 +25,7 @@ import {
   type CategoryKind,
   type RecurringRule,
 } from "@/lib/queries";
-import { CategoryChips } from "@/features/transactions/CategoryChips";
+import { CategoryChips } from "@/components/CategoryChips";
 import { categoryLabel } from "@/lib/categories";
 import { cardOptionLabel } from "@/lib/cards";
 import { formatMonth } from "@/lib/format";
