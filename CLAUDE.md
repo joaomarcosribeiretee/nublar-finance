@@ -60,3 +60,19 @@ O PR só está pronto com o comentário do QA ✅ no preview.
 ## 5. Verificar antes de dizer que terminou
 
 Rode `pnpm lint`, `pnpm typecheck` e `pnpm test` (ou os do pacote alterado, via `pnpm turbo ... --filter`). Diga o que rodou e o resultado. O que não foi verificado, diga que não foi.
+
+## 6. Sessões em paralelo
+
+Tarefas independentes rodam em sessões separadas, cada uma com contexto pequeno e focado.
+
+- **Uma sessão, uma tarefa, um worktree, uma branch.** Nunca duas sessões na mesma pasta. Crie o worktree a partir da `main` atualizada (`git fetch` antes).
+- **Divida por área**, para as sessões não mexerem nos mesmos arquivos:
+  - API: `apps/api/`
+  - Telas: `apps/desktop/`
+  - QA: `qa/`
+  - Docs: `docs/`, `SPEC.md`
+- **Contrato primeiro.** Mudança em `packages/validation` ou `packages/types` vai sozinha num PR pequeno. As sessões de API e de tela começam depois do merge dele.
+- **Branch antiga, `main` nova:** se a `main` recebeu mudança de configuração (env, CI, deploy) depois que a branch nasceu, faça `git merge origin/main` antes de confiar no QA.
+- **O estado mora no PR, não na conversa.** Ao parar ou trocar de sessão, deixe na descrição do PR ou na issue: o que foi feito, o que falta e como testar. A próxima sessão lê isso, não o histórico.
+- **`git stash` é compartilhado** entre worktrees: nunca use `git stash`/`git stash pop` sem nome. Prefira um commit WIP.
+- Contexto ficando grande numa tarefa longa: atualize o PR e comece uma sessão nova.
