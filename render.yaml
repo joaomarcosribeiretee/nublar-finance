@@ -1,0 +1,34 @@
+# Render Blueprint for the Nublar API (https://render.com/docs/blueprint-spec).
+#
+# Status: written from the repo, NOT yet linked to the live service. Before
+# connecting it as a Blueprint, compare each field with the dashboard
+# (nublar-finance.onrender.com) so linking does not change a working deploy.
+# Secrets stay in the dashboard (sync: false); never put values here.
+services:
+  - type: web
+    name: nublar-finance
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    autoDeploy: true
+    buildCommand: >-
+      corepack enable &&
+      pnpm install --frozen-lockfile &&
+      pnpm turbo build --filter=@nublar/api &&
+      pnpm --filter @nublar/api db:migrate
+    startCommand: pnpm --filter @nublar/api start:prod
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: DESKTOP_ORIGIN
+        value: https://nublar-finance.jmribeirete.workers.dev
+      - key: PREVIEW_ORIGIN_SUFFIX
+        value: -nublar-finance.jmribeirete.workers.dev

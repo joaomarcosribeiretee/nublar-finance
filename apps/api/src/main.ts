@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { corsOrigin } from './common/cors';
 import { ValidationMessageFilter } from './common/validation-message.filter';
 
 async function bootstrap() {
@@ -7,7 +8,7 @@ async function bootstrap() {
   app.enableShutdownHooks();
   app.useGlobalFilters(new ValidationMessageFilter());
   app.enableCors({
-    origin: process.env.DESKTOP_ORIGIN ?? 'http://localhost:5173',
+    origin: corsOrigin(),
     allowedHeaders: ['Authorization', 'Content-Type', 'Accept-Language'],
   });
 
